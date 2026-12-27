@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>方案 E5 · 无框侧贴槽条 · rpi-web UI 槽位重设计</title>
+<title>方案 E5 · 左上角无框图标条（32px） · rpi-web UI 槽位重设计</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="stylesheet" href="assets/base.css"/>
 <link rel="stylesheet" href="assets/slots.css"/>
 </head>
 <body data-scheme="e5">
 <header class="topbar">
-  <div><strong>方案 E5 · 无框侧贴槽条</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div><strong>方案 E5 · 左上角无框图标条（32px）</strong><a class="back" href="index.html">← 返回总览</a></div>
   <div class="theme-mode" role="group" aria-label="主题">
     <button aria-pressed="true" data-t="system">随系统</button>
     <button aria-pressed="false" data-t="light">浅色</button>
@@ -19,15 +19,15 @@
 </header>
 <main class="page">
   <section class="hero">
-    <h1>E5 · 去掉坞的边框与底色，图标贴卡片右侧竖排</h1>
-    <p class="sub">进一步把「坞」这个容器也拿掉：没有边框、没有底色、没有阴影，只剩 32px 图标沿输入卡片右侧竖排（桌面对齐卡片中线；手机在卡片右上角单行横排）。槽位仍只显示已用数量（Voice Input = 3 格），图标间距随槽数收紧（3 槽 6px、4 槽 4px、5–6 槽 3px）；满载 6 槽时桌面上自动折成 2×3 避免竖条过长。</p>
+    <h1>E5 · 左上角贴框但去外壳：只剩 32px 图标条</h1>
+    <p class="sub">位置与 E1 相同：手机与桌面都是卡片左上角、紧贴外框线（外间距 0）。区别是视觉最轻：没有边框、没有底色、没有阴影，只有 32px 图标沿卡片左上角横排，底边紧贴卡片顶线；3 槽 106×34，满载 6 槽 204×34，间距 4/3/2 随槽数收紧。同样只显示已用槽位，扩展设置与折叠槽沿用契约。</p>
   </section>
   <section class="card">
     <h2>孔位与交互</h2>
     <div class="grid">
-      <div class="tile"><h3>无框侧贴</h3><p>去掉坞的卡片外壳（边框 / 底色 / 阴影），只留 32px 图标按钮；视觉重量最低。</p></div>
-      <div class="tile"><h3>槽位压缩</h3><p>只显示已用槽位；未用的普通槽 / 折叠槽只在「显示预留槽位」时出现。</p></div>
-      <div class="tile"><h3>自适应排列</h3><p>桌面 ≤4 槽竖排 1×N，满 6 槽转 2×3；手机单行 1×N；槽数少时不留空位。</p></div>
+      <div class="tile"><h3>同位置：左上角贴框</h3><p>桌面与手机一致，图标条底边贴着卡片顶边框线，左端与卡片左边缘对齐。</p></div>
+      <div class="tile"><h3>无框无底色</h3><p>去掉边框 / 底色 / 阴影，只保留 32px 图标按钮，视觉重量最低。</p></div>
+      <div class="tile"><h3>只显示已用槽位</h3><p>3 槽 106×34；满载 6 槽 204×34，间距 4 / 3 / 2 随槽数收紧。</p></div>
       <div class="tile"><h3>扩展设置</h3><p>坞内固定槽位 6 齿轮 + 侧栏底部「扩展」一级入口。</p></div>
     </div>
   </section>
@@ -44,7 +44,7 @@
     <h3>改动清单（只调位置，不改功能）</h3>
     <table>
       <tr><td>输入区</td><td>同 E：1 行起 6 行封顶自增。</td></tr>
-      <tr><td>插件坞</td><td>无框无底色，32px 图标贴卡片右侧；间距 6/4/3px 随槽数收紧，满 6 槽转 2×3。</td></tr>
+      <tr><td>插件坞</td><td>贴卡片左上角外框，但无边框无底色；32px 图标横排，间距 4/3/2 随槽数收紧。</td></tr>
       <tr><td>工具栏</td><td>4 置顶 + ⋯ 弹层（已置顶 / 折叠 + 图钉 + 排序）。</td></tr>
       <tr><td>设置入口</td><td>侧栏「扩展」；坞第 6 格齿轮。</td></tr>
     </table>

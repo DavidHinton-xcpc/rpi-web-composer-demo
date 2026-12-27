@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>方案 E1 · 只用已用槽位 + 竖排 1×3 · rpi-web UI 槽位重设计</title>
+<title>方案 E1 · 左上角贴框标签坞（36/34/32 随槽数） · rpi-web UI 槽位重设计</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="stylesheet" href="assets/base.css"/>
 <link rel="stylesheet" href="assets/slots.css"/>
 </head>
 <body data-scheme="e1">
 <header class="topbar">
-  <div><strong>方案 E1 · 只用已用槽位 + 竖排 1×3</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div><strong>方案 E1 · 左上角贴框标签坞（36/34/32 随槽数）</strong><a class="back" href="index.html">← 返回总览</a></div>
   <div class="theme-mode" role="group" aria-label="主题">
     <button aria-pressed="true" data-t="system">随系统</button>
     <button aria-pressed="false" data-t="light">浅色</button>
@@ -19,15 +19,15 @@
 </header>
 <main class="page">
   <section class="hero">
-    <h1>E1 · 只显示实际使用的槽位，桌面竖排 1×3</h1>
-    <p class="sub">按「已用槽位数」压缩插件坞：仅 Voice Input 时只显示 3 格（麦克风 / 润色 / 固定设置），桌面自动竖排 1×3 而不是 2×3，坞与卡片间距随槽数从 6px 收到 3px（3 槽 6px、4 槽 4px、5–6 槽 3px）。普通槽 4 个 + 折叠槽 1 个 + 固定设置槽 1 个的契约不变，未用的普通槽与折叠槽默认不渲染，只有打开「显示预留槽位」才以虚线显示。</p>
+    <h1>E1 · 插件坞贴在对话框左上角外框上，只显示已用槽位</h1>
+    <p class="sub">桌面上和手机上插件坞位置完全一致：都贴在输入卡片左上角、骑在卡片外框线上（顶部圆角、共享 1px 边框线，外间距 0），不再分「桌面左侧 / 手机顶部」。坞是白底描边的标签式小托盘，只渲染已用槽位（Voice Input = 3 格），格子随已用槽数收紧：3–4 槽 34px / gap 4，满载 6 槽 32px / gap 2；未用槽只在打开「显示预留槽位」时以 18px 虚线小格出现，不撑大坞。</p>
   </section>
   <section class="card">
     <h2>孔位与交互</h2>
     <div class="grid">
-      <div class="tile"><h3>槽位压缩</h3><p>只渲染「已用」槽位：Voice Input 时 3 格；满载时 6 格。契约仍是 6 槽（1–4 普通 / 5 折叠 / 6 固定设置）。</p></div>
-      <div class="tile"><h3>自适应列数</h3><p>手机恒为横排 1×N；桌面 ≤4 槽竖排 1×N，5–6 槽才转 2×3。</p></div>
-      <div class="tile"><h3>坞–卡片间距</h3><p>随槽数收放：3 槽 6px、4 槽 4px、5–6 槽 3px；零插件时坞不出现、不占空间。</p></div>
+      <div class="tile"><h3>同位置：左上角贴框</h3><p>手机与桌面都是卡片左上角的标签坞；顶边与左右边框和卡片共用一条线，上圆角、下沿齐平。</p></div>
+      <div class="tile"><h3>只显示已用槽位</h3><p>Voice Input = 3 格（麦克风 / 润色 / 固定设置）；契约 6 槽（1–4 普通 / 5 折叠 / 6 固定设置）不变，未用槽不渲染。</p></div>
+      <div class="tile"><h3>槽数联动密度</h3><p>3–4 槽 34px / gap 4；5–6 槽 32px / gap 2。3 槽坞 118×41，满载 6 槽 210×39。</p></div>
       <div class="tile"><h3>扩展设置</h3><p>坞内固定槽位 6 齿轮 + 侧栏底部「扩展」一级入口。</p></div>
     </div>
   </section>
@@ -44,7 +44,7 @@
     <h3>改动清单（只调位置，不改功能）</h3>
     <table>
       <tr><td>输入区</td><td>同 E：1 行起 6 行封顶自增，卡片内无插件按钮。</td></tr>
-      <tr><td>插件坞</td><td>只显示已用槽位；桌面 ≤4 槽竖排 1×N、5–6 槽转 2×3，手机横排；间距 6/4/3px 随槽数。</td></tr>
+      <tr><td>插件坞</td><td>贴卡片左上角外框（共享顶边与左边框线，上圆角、外间距 0）；桌面与手机同位置；只显示已用槽位，34→32px 随槽数收紧。</td></tr>
       <tr><td>工具栏</td><td>4 置顶 + ⋯ 弹层（已置顶 / 折叠两层，图钉 + 排序）。</td></tr>
       <tr><td>设置入口</td><td>侧栏底部「扩展」一级条目；坞第 6 格齿轮同为入口。</td></tr>
     </table>

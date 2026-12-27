@@ -422,27 +422,33 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 
 /* ============================================================
-   Scheme E adaptive variants (e1..e5) — only used slots shown,
-   dock spacing / columns / cell size adapt to the used count.
-   Used counts: none 0 · voice 3 (mic, polish, fixed settings)
-                · mode4 4 (+1 normal) · full 6 (+folded slot)
+   Scheme E adaptive variants (e1..e5)
+   - Only used slots render (unused slots: 18px dashed ghosts only when
+     「显示预留槽位」 is on).
+   - Phone AND desktop share the same dock placement: top-left corner of
+     the composer, attached to the composer frame (outer gap 0).
+   - Density (cell size / inner gap) adapts to the used count:
+     E1-E3 34px gap 4/3/2 · E4 36→34→32 gap 6/4/2 · E5 32px gap 4/3/2.
    ============================================================ */
 .rw-composer-area.ev {
-  --e-cell: 34px; --e-gap: 3px; --e-outer: 4px; --e-cols: 1;
+  --e-cell: 34px; --e-gap: 4px; --e-outer: 0px; --e-cols: 3;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  position: relative;
 }
-.rw-composer-area.ev.is-phone { display: flex; flex-direction: column; gap: var(--e-outer); }
-.rw-composer-area.ev.is-desk { display: flex; flex-direction: row; align-items: flex-end; gap: var(--e-outer); }
-.rw-composer-area.ev.is-desk .rw-composer.e { flex: 1; min-width: 0; }
+.rw-composer-area.ev .rw-composer.e { width: 100%; align-self: stretch; }
 .phone .rw-composer-area.ev { padding: 10px 14px 13px; }
 .desk .rw-composer-area.ev { padding: 10px 32px 14px; }
 
 .e-dock {
-  position: relative; flex: none; display: grid; gap: var(--e-gap);
+  position: relative; z-index: 3; flex: none;
+  display: grid; gap: var(--e-gap);
   grid-template-columns: repeat(var(--e-cols, 1), var(--e-cell));
   grid-auto-rows: var(--e-cell);
-  padding: 3px; border: 1px solid var(--line); border-radius: 11px;
-  background: var(--surface); box-shadow: 0 2px 10px #00000006;
+  padding: 3px; border: 1px solid var(--line); border-radius: 11px 11px 0 0;
+  border-bottom: 0;
+  background: var(--surface); box-shadow: none;
   width: max-content; max-width: 100%;
+  margin: 0 0 -1px 0;               /* overlap the card top border line */
 }
 .e-dock .slot-cell, .e-dock .slot-btn { width: var(--e-cell); height: var(--e-cell); }
 .e-dock .slot-btn > svg { width: 13px; height: 13px; }
@@ -458,80 +464,56 @@ html, body { max-width: 100%; overflow-x: hidden; }
   position: absolute; z-index: 70; width: 188px; padding: 8px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
   box-shadow: 0 10px 34px #1d1d2522;
-  left: calc(100% + 8px); top: 0;
-}
-.e-dock.is-phone .e-fold-pop { left: 0; top: calc(100% + 6px); }
-.e-dock.is-desk .e-fold-pop { left: 0; top: calc(100% + 6px); }
-
-/* E1: only used slots; desktop vertical 1 x N, phone horizontal 1 x N */
-.e-dock-e1 { /* base */ }
-
-/* E2: shared edge with the composer card (zero gap) */
-.rw-composer-area.ev.e2 { gap: 0; }
-.rw-composer-area.ev.e2.is-phone .e-dock {
-  border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0;
-  width: 100%; grid-template-columns: repeat(var(--e-cols), 1fr);
-  box-shadow: none; background: var(--soft); padding: 3px 6px;
-}
-.rw-composer-area.ev.e2.is-phone .rw-composer.e {
-  border-top-left-radius: 0; border-top-right-radius: 0;
-}
-.rw-composer-area.ev.e2.is-desk .e-dock {
-  align-self: stretch; align-content: center; padding: 3px;
-  border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0;
-  box-shadow: none; background: var(--soft);
-}
-.rw-composer-area.ev.e2.is-desk .rw-composer.e {
-  border-top-left-radius: 0; border-bottom-left-radius: 0;
+  left: 0; top: calc(100% + 6px);
 }
 
-/* E3: folded slot becomes a +N badge cell; expands inline */
-.e-dock-e3 .is-phone { }
-.phone .rw-composer-area.ev.e3 .e-dock { padding: 3px 4px; }
+/* with a dock attached, the composer's top-left corner squares off so the dock
+   and card read as one continuous outline */
+.rw-composer-area.ev.has-dock .rw-composer.e { border-top-left-radius: 0; }
 
-/* E4: corner dock — sits above the card's right edge, 1xN horizontal */
-.rw-composer-area.ev.e4.is-desk { flex-direction: column; align-items: stretch; }
-.rw-composer-area.ev.e4.is-desk .e-dock { align-self: flex-end; }
-.rw-composer-area.ev.e4.is-phone .e-dock { align-self: flex-end; }
-.e-dock-e4 { border-radius: 12px; }
+/* E1: compact tab attached above the card's top-left corner */
+.e-dock-e1 {
+  border-radius: 11px 11px 0 0; margin-bottom: -1px;
+}
+
+/* E2: fused tab — same surface/border as the card, zero seam */
+.rw-composer-area.ev.e2 .e-dock {
+  background: var(--soft); border-color: var(--line);
+}
+.rw-composer-area.ev.e2.has-dock .rw-composer.e { background: var(--surface); }
+/* E2: keep the card's top-left border continuous with the dock tab */
+.rw-composer-area.ev.e2.has-dock .rw-composer.e { border-top-left-color: transparent; }
+
+/* E3: same top-left tab; folded slot collapses into a +N cell */
+.e-dock-e3 { border-radius: 11px 11px 0 0; }
+
+/* E4: corner dock — larger 36px cells (3 slots), 34px (4), 32px (5-6) */
+.e-dock-e4 {
+  border-radius: 12px 12px 0 0; padding: 4px 4px 3px;
+  background: var(--surface);
+}
 .e-dock-e4 .slot-btn { border-radius: 8px; }
 
-/* E5: frameless side strip — no card, no shadow, icons only, docked right */
-.rw-composer-area.ev.e5.is-desk { flex-direction: row-reverse; align-items: center; }
-.rw-composer-area.ev.e5.is-phone { align-items: flex-end; }
+/* E5: frameless strip — no border, no fill, icons hugging the top-left edge */
 .e-dock-e5 {
-  border: 0; background: transparent; box-shadow: none; padding: 0;
-  outline: 0 !important;
+  border: 0; background: transparent; box-shadow: none; padding: 0 0 2px 2px;
+  margin-bottom: -1px; outline: 0 !important;
 }
 .e-dock-e5 .slot-btn { color: var(--muted); }
 .e-dock-e5 .slot-btn:hover { background: var(--hover); color: var(--text); }
-.e-dock-e5 .e-fold-pop { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 10px 34px #1d1d2522; }
-.e-dock-e5.is-desk .e-fold-pop { left: auto; right: calc(100% + 8px); }
+.e-dock-e5 .e-fold-pop {
+  border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 10px 34px #1d1d2522;
+}
 
 body.show-slots .e-dock:not(.e-dock-e5) {
   outline: 1px dashed color-mix(in srgb, var(--blue) 30%, transparent); outline-offset: 2px;
 }
 
-/* E variants never use the legacy E dock helper */
-.e-dock .slot-ph { inset: 2px; }
-
-/* E3 expanded: folded slots render inline in normal grid flow */
-.e-dock-e3 .e-folded-inline { display: contents; }
-
-/* ghosting (显示预留槽位): keep used cells at normal size, shrink only the
-   reserved placeholders that get appended; ghost cells are 18px so the dock
-   does not balloon just to show empty slots. */
-.e-dock.is-ghost { grid-auto-rows: auto; }
+/* ghost cells: reserved slots for 「显示预留槽位」 — 18px so they do not balloon the dock */
+.e-dock { grid-auto-rows: auto; }
 .e-dock .slot-cell.e-ghost {
-  width: 18px; height: 18px !important; align-self: center; justify-self: center; opacity: .75;
+  width: 18px; height: 18px !important; align-self: center; justify-self: center; opacity: .8;
 }
-.e-dock.is-ghost[data-used="0"] { display: none; }
-.e-dock-e2.is-phone.is-ghost { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: start; }
-.e-dock-e1.is-desk.is-ghost, .e-dock-e3.is-desk.is-ghost, .e-dock-e4.is-desk.is-ghost, .e-dock-e5.is-desk.is-ghost {
-  grid-template-columns: repeat(var(--e-cols, 1), var(--e-cell));
-}
-.e-dock.is-ghost .slot-cell.e-ghost .slot-ph { inset: 0; }
-
-/* E5: phone keeps the full-width card, dock right-aligned above it */
-.rw-composer-area.ev.e5.is-phone { align-items: stretch; }
-.rw-composer-area.ev.e5.is-phone .e-dock { align-self: flex-end; }
+.e-dock .slot-cell.e-ghost .slot-ph { inset: 0; }
+.e-dock .slot-ph { inset: 2px; }

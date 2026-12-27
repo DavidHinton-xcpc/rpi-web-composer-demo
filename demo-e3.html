@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>方案 E3 · 折叠槽 +N 就地展开 · rpi-web UI 槽位重设计</title>
+<title>方案 E3 · 左上角贴框 + 折叠槽 +N 展开 · rpi-web UI 槽位重设计</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="stylesheet" href="assets/base.css"/>
 <link rel="stylesheet" href="assets/slots.css"/>
 </head>
 <body data-scheme="e3">
 <header class="topbar">
-  <div><strong>方案 E3 · 折叠槽 +N 就地展开</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div><strong>方案 E3 · 左上角贴框 + 折叠槽 +N 展开</strong><a class="back" href="index.html">← 返回总览</a></div>
   <div class="theme-mode" role="group" aria-label="主题">
     <button aria-pressed="true" data-t="system">随系统</button>
     <button aria-pressed="false" data-t="light">浅色</button>
@@ -19,15 +19,15 @@
 </header>
 <main class="page">
   <section class="hero">
-    <h1>E3 · 折叠槽默认收起，点 +N 就地展开</h1>
-    <p class="sub">折叠槽（契约第 5 格）不再预占位置：只有出现第 3 / 4 个普通插件时才冒出一个带角标的「+N」格，点开后在坞里就地展开折叠插件（再点收起）。因此三槽时坞只有 3 格且间距 6px；满载 = 普通 1–2 + 折叠槽 + 固定设置共 4 格，点开「+2」后展开为 6 格。</p>
+    <h1>E3 · 左上角贴框坞 + 折叠槽收成 +N 角标</h1>
+    <p class="sub">位置与 E1 相同：手机与桌面都是卡片左上角贴框的标签坞。区别在折叠槽（契约第 5 格）：默认不占位，只显示一个带「+2」角标的折叠格；点一下在坞里就地展开两个折叠插件（待办 / 引用文件）并换成收起按钮，再点收起。因此 3 槽时坞 118×41，满载默认 4 格 142×39，展开后 6 格 210×39。</p>
   </section>
   <section class="card">
     <h2>孔位与交互</h2>
     <div class="grid">
-      <div class="tile"><h3>折叠槽收起</h3><p>默认不渲染槽位 5；普通插件 &gt;2 时显示 +N 折叠格，点按就地展开 / 收起。</p></div>
-      <div class="tile"><h3>槽位压缩</h3><p>3 槽态与 E1 一致：只显示麦克风 / 润色 / 固定设置。</p></div>
-      <div class="tile"><h3>坞–卡片间距</h3><p>3 槽 6px、4 格 4px、5–6 格 3px；桌面 ≤4 格竖排 1×N，手机横排。</p></div>
+      <div class="tile"><h3>同位置：左上角贴框</h3><p>桌面与手机同位置，贴卡片左上角外框（外间距 0，上圆角共边）。</p></div>
+      <div class="tile"><h3>折叠槽 +N</h3><p>默认不占普通槽位，只出现一个 +2 折叠格；点按就地展开为 2 个折叠槽 + 收起按钮。</p></div>
+      <div class="tile"><h3>只显示已用槽位</h3><p>3 槽 → 118×41；满载默认 4 格 → 142×39；展开 6 格 → 210×39。</p></div>
       <div class="tile"><h3>扩展设置</h3><p>坞内固定槽位 6 齿轮 + 侧栏底部「扩展」一级入口。</p></div>
     </div>
   </section>
@@ -44,7 +44,7 @@
     <h3>改动清单（只调位置，不改功能）</h3>
     <table>
       <tr><td>输入区</td><td>同 E：1 行起 6 行封顶自增。</td></tr>
-      <tr><td>插件坞</td><td>折叠槽默认折成 1 个「+2」格；点按就地展开为 2 个折叠槽 + 收起按钮，共 6 格。</td></tr>
+      <tr><td>插件坞</td><td>贴卡片左上角外框；折叠槽默认收成 +2 角标，点按就地展开 / 收起，共 6 格。</td></tr>
       <tr><td>工具栏</td><td>4 置顶 + ⋯ 弹层（已置顶 / 折叠 + 图钉 + 排序）。</td></tr>
       <tr><td>设置入口</td><td>侧栏「扩展」；坞第 6 格齿轮。</td></tr>
     </table>

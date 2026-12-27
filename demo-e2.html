@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>方案 E2 · 共边坞（零间距） · rpi-web UI 槽位重设计</title>
+<title>方案 E2 · 左上角灰底共边标签坞 · rpi-web UI 槽位重设计</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="stylesheet" href="assets/base.css"/>
 <link rel="stylesheet" href="assets/slots.css"/>
 </head>
 <body data-scheme="e2">
 <header class="topbar">
-  <div><strong>方案 E2 · 共边坞（零间距）</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div><strong>方案 E2 · 左上角灰底共边标签坞</strong><a class="back" href="index.html">← 返回总览</a></div>
   <div class="theme-mode" role="group" aria-label="主题">
     <button aria-pressed="true" data-t="system">随系统</button>
     <button aria-pressed="false" data-t="light">浅色</button>
@@ -19,15 +19,15 @@
 </header>
 <main class="page">
   <section class="hero">
-    <h1>E2 · 坞与卡片共边，零间距不占高度</h1>
-    <p class="sub">间距问题从根上去掉：插件坞与输入卡片共享同一条边、零间距融合。手机上坞作为卡片顶部浅底条（1×N 横排、与卡片同宽），桌面上坞贴在卡片左侧并纵向居中（1×N 竖排），视觉上是一张带「插件边栏」的卡片。仍只显示已用槽位（3 格起），折叠槽与设置槽沿用契约。</p>
+    <h1>E2 · 同一个左上角贴框坞，改用灰底与卡片无缝共边</h1>
+    <p class="sub">位置与 E1 相同：手机和桌面都贴在输入卡片左上角外框上（外间距 0）。区别在视觉：坞的底色取卡片浅底（--soft）而不是白底，边框与卡片共用同一条线，读起来像输入卡片自带的一小段「插件页签」，而不是贴在旁边的独立胶囊。同样只渲染已用槽位，3 槽 118×41，满载 6 槽 210×39；密度随槽数 34→32px。</p>
   </section>
   <section class="card">
     <h2>孔位与交互</h2>
     <div class="grid">
-      <div class="tile"><h3>零间距</h3><p>坞与卡片 margin/gap = 0，共用边框与圆角，视觉是一体。</p></div>
-      <div class="tile"><h3>槽位压缩</h3><p>同 E1：只用已用槽位（Voice Input = 3 格），其余仅「显示预留槽位」时画虚线。</p></div>
-      <div class="tile"><h3>自适应排列</h3><p>手机：卡片顶部 1×N 横条；桌面：卡片左侧 1×N 竖条，高度与卡片齐平。</p></div>
+      <div class="tile"><h3>同位置：左上角贴框</h3><p>桌面与手机一致，坞在卡片左上角，上圆角、共享卡片顶边框线。</p></div>
+      <div class="tile"><h3>灰底共边</h3><p>坞底取 --soft、边框与卡片同色，外间距 0，视觉上并入卡片轮廓。</p></div>
+      <div class="tile"><h3>只显示已用槽位</h3><p>Voice Input 3 格；未用槽只在「显示预留槽位」时以 18px 虚线出现。</p></div>
       <div class="tile"><h3>扩展设置</h3><p>坞内固定槽位 6 齿轮 + 侧栏底部「扩展」一级入口。</p></div>
     </div>
   </section>
@@ -44,7 +44,7 @@
     <h3>改动清单（只调位置，不改功能）</h3>
     <table>
       <tr><td>输入区</td><td>同 E：1 行起 6 行封顶自增。</td></tr>
-      <tr><td>插件坞</td><td>与输入卡片共边、零间距；手机顶部横条 / 桌面左侧竖条。</td></tr>
+      <tr><td>插件坞</td><td>贴卡片左上角外框、外间距 0；浅底 + 同色边框与卡片共用轮廓；只显示已用槽位。</td></tr>
       <tr><td>工具栏</td><td>4 置顶 + ⋯ 弹层（已置顶 / 折叠 + 图钉 + 排序）。</td></tr>
       <tr><td>设置入口</td><td>侧栏「扩展」；坞第 6 格齿轮。</td></tr>
     </table>

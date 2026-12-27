@@ -613,12 +613,9 @@
     );
   }
 
-  function eGapFor(variant, count) {
-    if (variant === "e2") return 0;
-    if (variant === "e3") return count <= 4 ? 4 : 3;
-    if (variant === "e4") return count <= 3 ? 6 : count === 4 ? 4 : 2;
-    if (variant === "e5") return count <= 3 ? 6 : count === 4 ? 4 : 3;
-    return count <= 3 ? 6 : count === 4 ? 4 : 3;
+  function eGapFor() {
+    /* dock hugs the composer frame on both phone and desktop: zero outer gap */
+    return 0;
   }
 
   function eVariantHTML(variant, isPhone) {
@@ -638,25 +635,22 @@
     }
     const count = cells.count;
     const ghosting = state.showSlots && model.usedCount < 6;
-    const outer = eGapFor(variant, count);
+    const outer = eGapFor();
     const usedN = model.usedCount;
-    let style = "--e-outer:" + outer + "px;";
+    /* All variants: one horizontal row anchored at the composer top-left,
+       identical on phone and desktop. Density (cell / gap) still follows the
+       number of used slots; full 6 slots get the tightest cells. */
+    let cellSize = usedN <= 4 ? 34 : 32;
+    let innerGap = usedN <= 3 ? 4 : usedN === 4 ? 3 : 2;
     if (variant === "e4") {
-      /* corner dock: 1 x N horizontal, 3 slots 36px / 4 slots 34px / 5-6 slots 32px & 2x3 */
-      const cellSize = usedN <= 3 ? 36 : usedN === 4 ? 34 : 32;
-      const innerGap = usedN <= 3 ? 6 : usedN === 4 ? 4 : 2;
-      const cols = isPhone ? count : usedN <= 4 ? count : 2;
-      style += "--e-cell:" + cellSize + "px;--e-gap:" + innerGap + "px;--e-cols:" + cols + ";";
+      cellSize = usedN <= 3 ? 36 : usedN === 4 ? 34 : 32;
+      innerGap = usedN <= 3 ? 6 : usedN === 4 ? 4 : 2;
     } else if (variant === "e5") {
-      /* frameless side strip: 1 x N vertical on desktop, 1 x N horizontal on phone */
-      const cellSize = isPhone ? 32 : 32;
-      const innerGap = count <= 3 ? 4 : count === 4 ? 3 : 2;
-      const cols = isPhone ? count : (usedN <= 4 && count <= 4) ? 1 : 2;
-      style += "--e-cell:" + cellSize + "px;--e-gap:" + innerGap + "px;--e-cols:" + cols + ";";
-    } else {
-      const cols = isPhone ? count : (usedN <= 4 && count <= 4) ? 1 : 2;
-      style += "--e-cols:" + cols + ";";
+      cellSize = 32;
+      innerGap = usedN <= 3 ? 4 : usedN === 4 ? 3 : 2;
     }
+    const cols = count;
+    let style = "--e-outer:" + outer + "px;--e-cell:" + cellSize + "px;--e-gap:" + innerGap + "px;--e-cols:" + cols + ";";
     const foldOpen = state.eFoldOpen && variant !== "e3" && model.collapsedUsed;
     const dock =
       '<div class="e-dock e-dock-' + variant + (isPhone ? " is-phone" : " is-desk") + (ghosting ? " is-ghost" : "") + '" role="group" aria-label="插件坞（已用 ' + cells.used + " / 6 槽）" + '" data-used="' + cells.used + '" data-cells="' + cells.count + '" style="' + style + '">' +
