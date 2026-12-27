@@ -482,7 +482,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .rw-composer-area.ev.e2.has-dock .rw-composer.e { background: var(--surface); }
 /* E2: keep the card's top-left border continuous with the dock tab */
-.rw-composer-area.ev.e2.has-dock .rw-composer.e { border-top-left-color: transparent; }
+.rw-composer-area.ev.e2.has-dock .rw-composer.e { border-top-left-color: var(--line); }
 
 /* E3: same top-left tab; folded slot collapses into a +N cell */
 .e-dock-e3 { border-radius: 11px 11px 0 0; }
