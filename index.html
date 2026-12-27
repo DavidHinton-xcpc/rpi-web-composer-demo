@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>rpi-web 输入区与插件槽位 · 五套重设计方案</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="stylesheet" href="assets/base.css"/>
+<style>
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.plan-card { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+@media (hover: hover) { .plan-card:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; } }
+.plan-card .tag { font-size: 11px; color: var(--blue-text); font-weight: 600; }
+.plan-card strong { font-size: 14.5px; letter-spacing: -.2px; }
+.plan-card span.desc { color: var(--muted); font-size: 12px; line-height: 1.65; }
+.plan-card .mini { margin-top: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+.plan-card .mini i { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 5px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
+.bigtable td:first-child { white-space: nowrap; font-weight: 550; color: var(--text); }
+.reco { border-left: 3px solid var(--blue); padding-left: 12px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><strong>rpi-web 输入区与插件槽位 · 五套重设计方案</strong></div>
+  <div class="theme-mode" role="group" aria-label="主题">
+    <button aria-pressed="true" data-t="system">随系统</button>
+    <button aria-pressed="false" data-t="light">浅色</button>
+    <button aria-pressed="false" data-t="dark">深色</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <h1>为插件预留孔位，同时把输入框收回来</h1>
+    <p class="sub">2026-12-26 · 基线 rpi-web 0.2.x（<code>packages/rpi-web/frontend/src</code>，Voice Input 0.1.0-voice.2）。五套方案 + 现状复刻，每页都带手机（390×844）与桌面（1008×560）双视图，可视化开关：<b>显示预留槽位 / 无插件 / 仅 Voice Input / + 工具栏插件 / 空会话 / 对话中</b>。全部功能与现状一一对应，只调整位置与结构；虚线框是给后续插件预留的孔位。</p>
+  </section>
+
+  <section class="card">
+    <h2>先看现状复刻</h2>
+    <p class="note" style="margin:0 0 10px">两个问题都由插件入驻方式引起，改宿主布局即可解决，不必改插件功能：</p>
+    <div class="grid">
+      <div class="tile"><h3>① 输入框固定 4 行</h3><p><code>composer-refinement.css:28-29</code> 写死 <code>height:84px</code>（移动端 92px）。单行输入时下方空 3 行，卡片发胖；写长文又在窄框里滚动。</p></div>
+      <div class="tile"><h3>② Voice Input 3 个按钮挤进 .composer-options</h3><p>插件把 <code>button.vi-tool-btn</code> 追加进 <code>.composer-options</code>，与附件 / 模型 / 思考深度混排。手机端一行放不下，麦克风独占一行，润色 + 设置再占一行，输入区被撑高约 38px。</p></div>
+      <div class="tile"><h3>③ 没有预留孔位</h3><p>顶部工具栏只有 4 个固定按钮（<code>App.tsx:7810-7892</code>）；每加一个带 UI 的插件就得改 <code>App.tsx</code> / <code>styles.css</code>。</p></div>
+      <div class="tile"><h3>④ 插件设置入口散落</h3><p>Voice Input 自己往输入框塞齿轮并弹出 <code>.vi-settings</code>；宿主已有「设置」与「运行时设置」两个入口，插件设置没有归属。</p></div>
+    </div>
+    <p style="margin:12px 0 0"><a href="current.html">→ 打开现状复刻页（可切换主题与插件载荷）</a></p>
+  </section>
+
+  <section class="card">
+    <h2>五套方案</h2>
+    <div class="plan-grid">
+      <a class="plan-card" href="demo-a.html">
+        <span class="tag">方案 A · 改动最小</span>
+        <strong>单行自适应 + 底部槽位条</strong>
+        <span class="desc">输入框 1 行起、6 行封顶随内容增高；卡片底部一条独立 6 格插件槽位条（1/2/6 给 Voice Input）。工具栏 4 置顶 + ⋯ 分层管理；扩展设置并入运行时设置检查器。</span>
+        <span class="mini"><i>输入框 1 行起</i><i>底部 6 槽</i><i>工具栏 4+⋯</i><i>运行时设置 › 扩展</i></span>
+      </a>
+      <a class="plan-card" href="demo-b.html">
+        <span class="tag">方案 B · 视觉最整齐</span>
+        <strong>插件条置顶卡片</strong>
+        <span class="desc">插件按钮改成卡片顶部 6 槽插件条（浅底贴顶），输入框 2 行起、6 行封顶；工具栏「⋯」是 4 列图标网格 + 分层管理；扩展设置进「设置」对话框的「扩展」分组。</span>
+        <span class="mini"><i>输入框 2 行起</i><i>顶部插件条</i><i>⋯ 网格弹层</i><i>设置 › 扩展</i></span>
+      </a>
+      <a class="plan-card" href="demo-c.html">
+        <span class="tag">方案 C · 托盘克制</span>
+        <strong>两行起 + 📌 固定展开 + 小托盘</strong>
+        <span class="desc">输入框 2 行起，右上角 📌 可固定展开到 6 行；插件槽位收进卡片内 6 格小托盘。工具栏展开按钮在工具栏下沿拉出抽屉，列全部插件并图钉/排序。</span>
+        <span class="mini"><i>输入框 2 行起</i><i>📌 固定高度</i><i>卡片内托盘</i><i>工具栏抽屉</i></span>
+      </a>
+      <a class="plan-card" href="demo-d.html">
+        <span class="tag">方案 D · 对话区最大</span>
+        <strong>胶囊折叠 / 聚焦展开</strong>
+        <span class="desc">平时 48px 胶囊条（占位 + 附件 + 麦克风 + 发送），点击/输入展开完整卡片；对话区多出约 90px。展开态同方案 A（1 行起 + 底部 6 槽），扩展设置并入运行时设置。</span>
+        <span class="mini"><i>48px 胶囊</i><i>聚焦展开</i><i>底部 6 槽</i><i>运行时设置 › 扩展</i></span>
+      </a>
+      <a class="plan-card" href="demo-e.html">
+        <span class="tag">方案 E · 宿主最解耦</span>
+        <strong>插件坞独立于输入框</strong>
+        <span class="desc">插件坞在输入卡片外侧（手机单行 6 格 / 桌面 2×3），卡片内只剩输入与运行时控件；扩展设置升为侧栏底部一级「扩展」条目；工具栏吸附弹层分已置顶/折叠两层。</span>
+        <span class="mini"><i>输入框 1 行起</i><i>卡片外插件坞</i><i>侧栏「扩展」</i><i>工具栏两层</i></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四个议题怎么回答</h2>
+    <table class="bigtable" style="display:block;overflow-x:auto">
+      <thead><tr><th>议题</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+      <tbody>
+        <tr><td>输入框高度</td><td>1 行起，内容自增到 6 行</td><td>2 行起，6 行封顶</td><td>2 行起 + 📌 固定到 6 行</td><td>胶囊 48px ↔ 展开 1 行起</td><td>1 行起，自增到 6 行</td></tr>
+        <tr><td>对话框底部槽位（6 个）</td><td>底部通栏槽位条（占 / 占 / 空 / 空 / 空 / 设置）</td><td>卡片顶部通栏插件条（同 6 格）</td><td>卡片内左对齐浅底小托盘</td><td>胶囊外露 1 + 展开后底部条</td><td>卡片外侧插件坞（独立 6 格）</td></tr>
+        <tr><td>顶部工具栏插件位</td><td>4 置顶 + ⋯ 弹出（手机 2 + ⋯）</td><td>同 A，⋯ 面板为网格 + 管理</td><td>4 置顶 + 展开抽屉（工具栏下沿）</td><td>同 A</td><td>同 A，弹层分已置顶 / 折叠两段</td></tr>
+        <tr><td>排序与折叠</td><td>图钉切层级 + 拖动排序</td><td>图钉 + 拖动</td><td>抽屉里图钉 + 拖动</td><td>图钉 + 拖动</td><td>图钉 + 拖动</td></tr>
+        <tr><td>扩展设置入口</td><td>运行时设置检查器新增「扩展」分区</td><td>「设置」对话框新增「扩展」分组</td><td>「设置」›「扩展」+ 托盘齿轮直达</td><td>运行时设置 ›「扩展」分区</td><td>侧栏底部一级「扩展」条目</td></tr>
+        <tr><td>手机输入区高度（仅 Voice Input，空输入）</td><td>约 116px（现约 170px）</td><td>约 132px</td><td>约 128px（托盘占 38px）</td><td>胶囊 48px；展开约 116px</td><td>约 120px + 坞 40px</td></tr>
+        <tr><td>源码改动面</td><td>中：textarea 自增高 + 槽位组件 + 工具栏组</td><td>中：新增顶部插件条 + ⋯ 面板</td><td>中：新增托盘 + 📌 + 抽屉</td><td>较大：新增胶囊态与展开/收起状态机</td><td>中：新增坞组件 + 侧栏入口</td></tr>
+        <tr><td>最适合</td><td>想最快落地、少动结构</td><td>想一眼看清「插件在哪」</td><td>想克制、不新增整条横栏</td><td>最在意对话区可视面积</td><td>想让宿主与插件 UI 彻底解耦</td></tr>
+      </tbody>
+    </table>
+    <div class="reco">
+      <p style="margin:0"><b>倾向建议：</b>如果只挑一套先做，<b>A</b> 与 <b>D</b> 组合最稳：输入框用 A 的自增高规则（无论展开态还是胶囊态），壳用 E 的「插件坞 + 扩展一级入口」长期解耦、先用 A 的底部槽位条过渡。四套的工具栏实现（置顶 4 + ⋯ 分层管理）一致，可独立于输入区先落地。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>统一的前提（五套都遵守）</h2>
+    <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:13px">
+      <li><b style="color:var(--text)">不改功能</b>：附件、模型选择、思考深度、发送 / 停止 / 继续、排队、语音输入（按住说话 / 润色 / 语音设置）、明细入口、工具栏 4 个按钮、侧栏全部保留。</li>
+      <li><b style="color:var(--text)">槽位契约</b>：宿主提供固定 6 个插件槽位（<code>data-plugin-slot="composer-1..6"</code>），其中第 6 格约定为「扩展设置」；工具栏第一层 4 格（手机 2 格）+ 1 个溢出入口，按插件声明 <code>pinned</code> 决定层级、按 <code>order</code> 排序。</li>
+      <li><b style="color:var(--text)">空位规则</b>：默认不画虚线（不干扰视觉），页面上「显示预留槽位」开关才画出所有孔位；插件数量变化只改变已占用格，槽位总数不变。</li>
+      <li><b style="color:var(--text)">扩展设置归属</b>：插件自己的配置表单（如 Voice Input 的 STT / 润色）必须落在宿主统一入口下，插件不再自建齿轮按钮与全屏弹窗。</li>
+    </ul>
+  </section>
+
+  <footer class="page-foot">静态页面，无依赖无构建 · design token 与文案取自 rpi-web 0.2.10-preview 源码 · 演示数据为占位内容 · 2026-12-26</footer>
+</main>
+<script src="assets/theme.js"></script>
+</body>
+</html>

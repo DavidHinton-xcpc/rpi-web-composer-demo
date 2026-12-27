@@ -1,0 +1,238 @@
+/* Base tokens = rpi-web frontend/src/styles.css (light + dark). */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #252529;
+  background: #f5f5f7;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  --bg: #fff;
+  --shell: #f5f5f7;
+  --sidebar: #f3f3f5e8;
+  --surface: #fff;
+  --soft: #f5f5f7;
+  --hover: #e9e9ed;
+  --text: #252529;
+  --muted: #62626a;
+  --line: #e3e3e8;
+  --blue: #0071e3;
+  --blue-soft: #e5efff;
+  --blue-text: #005fc5;
+  --danger: #bd2d26;
+  --green: #218147;
+  --amber: #925700;
+  --shadow: 0 8px 32px #1d1d2512;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --radius: 10px;
+}
+:root[data-theme="dark"] {
+  --bg: #1c1c1e;
+  --shell: #161618;
+  --sidebar: #242426ee;
+  --surface: #2c2c2e;
+  --soft: #252527;
+  --hover: #38383c;
+  --text: #f2f2f4;
+  --muted: #aeafb8;
+  --line: #3a3a3e;
+  --blue: #3093ff;
+  --blue-soft: #153b65;
+  --blue-text: #74b6ff;
+  --danger: #ff8c84;
+  --green: #6fd297;
+  --amber: #f4be62;
+  --shadow: 0 8px 32px #0004;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--shell);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue-text); text-decoration: none; }
+@media (hover: hover) { a:hover { text-decoration: underline; } }
+h1, h2, h3, h4 { margin: 0; }
+
+/* ---------- Demo page chrome (not part of rpi-web) ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--shell) 86%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar strong { font-size: 14px; letter-spacing: -.2px; }
+.topbar .back { font-size: 12px; color: var(--muted); margin-left: 8px; }
+.theme-mode { display: flex; padding: 3px; background: var(--soft); border-radius: 8px; gap: 3px; border: 1px solid var(--line); }
+.theme-mode button {
+  flex: none; border: 1px solid transparent; border-radius: 6px; padding: 5px 10px;
+  font-size: 11px; color: var(--muted); background: transparent;
+}
+.theme-mode button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); color: var(--text); }
+main.page { max-width: 1040px; margin: 0 auto; padding: 26px 16px 64px; }
+.hero h1 { font-size: 24px; letter-spacing: -.5px; margin: 6px 0 8px; }
+.hero p.sub { color: var(--muted); font-size: 13px; line-height: 1.75; margin: 0; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 16px 0; box-shadow: var(--shadow); }
+.card h2 { font-size: 16px; letter-spacing: -.3px; margin: 0 0 10px; }
+.card h3 { font-size: 13.5px; margin: 16px 0 6px; }
+p, li { font-size: 13px; line-height: 1.8; }
+code { font-family: var(--mono); font-size: 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.6; }
+th { color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .4px; }
+td code { white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--soft); }
+.tile h3 { margin: 0 0 6px; font-size: 13.5px; }
+.tile p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--blue-soft); color: var(--blue-text); }
+.pill.muted { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.note { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.legend { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
+.legend h3 { margin: 0 0 8px; font-size: 13px; }
+.legend table td { padding: 6px 8px; font-size: 12px; color: var(--muted); }
+.legend table td:first-child { color: var(--text); white-space: nowrap; font-weight: 550; }
+footer.page-foot { color: var(--muted); font-size: 12px; text-align: center; margin-top: 22px; }
+.switch-demo { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.switch-demo button {
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  padding: 5px 12px; border-radius: 999px; font-size: 12px;
+}
+.switch-demo button[aria-pressed="true"] { background: var(--blue-soft); border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); color: var(--blue-text); }
+
+/* ---------- Phone stage: 390 x 844 CSS px, faithful to mobile rpi-web ---------- */
+.phone-wrap { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+.phone-col { flex: 0 0 auto; }
+.phone-label { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+.phone {
+  width: 390px; height: 844px; overflow: hidden; position: relative;
+  border: 1px solid var(--line); border-radius: 34px; background: var(--shell);
+  box-shadow: 0 20px 60px #00000014;
+  display: flex; flex-direction: column;
+}
+.phone .statusbar {
+  height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px 0 24px; font-size: 12px; font-weight: 600; color: var(--text); background: var(--shell);
+}
+.phone .statusbar .sb-icons { display: flex; align-items: center; gap: 5px; color: var(--text); }
+.phone .statusbar .batt {
+  display: inline-block; width: 20px; height: 10px; border: 1.4px solid currentColor; border-radius: 3px; position: relative;
+}
+.phone .statusbar .batt::after { content: ""; position: absolute; inset: 1.5px 4px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+.phone .homebar { flex: none; height: 22px; display: grid; place-items: center; background: var(--shell); }
+.phone .homebar i { width: 124px; height: 4px; border-radius: 4px; background: var(--text); opacity: .35; display: block; }
+.wsapp { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); position: relative; }
+
+/* rpi-web mobile toolbar: 60px sticky, 14px side padding */
+.rw-toolbar {
+  position: relative; z-index: 20; flex: none; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; gap: 5px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.rw-toolbar-left { display: flex; align-items: center; min-width: 0; gap: 4px; flex: 1; }
+.rw-toolbar-actions { display: flex; align-items: center; min-width: 0; flex-shrink: 0; gap: 0; }
+.rw-icon-btn {
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted); flex: none;
+}
+.rw-icon-btn[aria-pressed="true"], .rw-icon-btn.selected { background: var(--hover); color: var(--text); }
+.rw-switcher {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-width: 0; flex: 1; border: 0; background: transparent; padding: 4px 6px; text-align: left; min-height: 40px; color: var(--text);
+}
+.rw-switcher > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rw-switcher small { font-size: 9px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rw-switcher strong { font-size: 12px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+/* Transcript + welcome */
+.rw-transcript { flex: 1; min-height: 0; overflow: hidden; padding: 25px 19px 16px; display: flex; flex-direction: column; position: relative; }
+.rw-welcome { margin: auto 0; text-align: center; }
+.rw-welcome .brandmark {
+  width: 44px; height: 44px; border-radius: 13px; margin: 0 auto 12px;
+  display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line);
+  color: var(--text); font-weight: 700; font-size: 18px;
+}
+.rw-welcome .proj { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+.rw-welcome h1 { font-size: 25px; letter-spacing: -.8px; margin: 42px 0 10px; font-weight: 650; }
+.rw-welcome p { font-size: 13px; color: var(--muted); margin: 0; }
+.rw-suggestions { display: grid; gap: 8px; max-width: 350px; margin: 28px auto 0; }
+.rw-suggestions button {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  min-height: 48px; padding: 13px 14px; font-size: 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--soft); color: var(--text);
+}
+.rw-suggestions button .grow { flex: 1; }
+.rw-suggestions button svg { color: var(--muted); flex: none; }
+
+/* rpi-web composer (mobile values from composer-refinement.css) */
+.rw-composer-area { flex: none; padding: 10px 14px 13px; background: var(--bg); position: relative; }
+.rw-composer {
+  position: relative; display: flex; flex-direction: column;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 14px;
+  overflow: visible; padding: 0 0 7px; box-shadow: 0 3px 16px #00000005;
+}
+.rw-composer textarea {
+  display: block; width: 100%; resize: none; background: none; border: 0; outline: none;
+  font-size: 16px; line-height: 1.65; color: var(--text); padding: 13px 14px 8px;
+  min-height: 92px; height: 92px;
+}
+.rw-composer textarea::placeholder { color: var(--muted); }
+.rw-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 8px; padding: 6px 2px 0; }
+.rw-options { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; max-width: calc(100% - 42px); min-width: 0; }
+.rw-opt {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 27px; padding: 4px 8px;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted);
+  font-size: 10px; white-space: nowrap;
+}
+.rw-send {
+  width: 36px; height: 36px; border-radius: 9px; padding: 0; border: 0; flex: none;
+  background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+}
+.rw-send:disabled { background: var(--hover); color: var(--muted); }
+.rw-metrics {
+  display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 2px 12px 1px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.rw-metrics .readouts { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.rw-metrics .more { color: var(--muted); background: transparent; border: 0; padding: 2px 4px; font-size: 9px; }
+.rw-metric { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rw-metric strong { color: var(--text); font-weight: 550; }
+
+/* Voice Input plugin's three buttons, exactly as the shipped plugin paints them:
+   .vi-tool-btn — 36x34 on coarse pointers, frameless, no feedback paint. */
+.vi-tool-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 36px; min-height: 34px; height: 34px; padding: 0 10px; margin: 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+  font-size: 0; line-height: 0;
+}
+.vi-tool-btn > svg { width: 12px; height: 12px; flex: none; }
+
+/* Plugin slot placeholders used across the five proposals */
+.slot-empty { opacity: .55; }
+.slot-outline {
+  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent) !important;
+  color: var(--muted) !important; background: transparent !important;
+}
+.slot-badge {
+  font-size: 8px; line-height: 1; padding: 1px 3px; border-radius: 3px;
+  background: var(--blue-soft); color: var(--blue-text); font-weight: 700;
+}
+
+/* Annotation callouts */
+.callout { position: relative; }
+.callout::after {
+  content: attr(data-note); position: absolute; left: 50%; bottom: calc(100% + 6px);
+  transform: translateX(-50%); background: #111318ee; color: #fff; font-size: 10px; line-height: 1.4;
+  padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 5; pointer-events: none;
+}
+.mono-num { font-family: var(--mono); font-size: 11px; }
+@media (max-width: 560px) {
+  .topbar { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  .topbar > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; min-width: 0; }
+  .topbar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62vw; }
+}

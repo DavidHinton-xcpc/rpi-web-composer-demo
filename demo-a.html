@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>方案 A · 单行自适应输入 + 底部槽位条 · rpi-web UI 槽位重设计</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="stylesheet" href="assets/base.css"/>
+<link rel="stylesheet" href="assets/slots.css"/>
+</head>
+<body data-scheme="a">
+<header class="topbar">
+  <div><strong>方案 A · 单行自适应输入 + 底部槽位条</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div class="theme-mode" role="group" aria-label="主题">
+    <button aria-pressed="true" data-t="system">随系统</button>
+    <button aria-pressed="false" data-t="light">浅色</button>
+    <button aria-pressed="false" data-t="dark">深色</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <h1>A · 输入框一行起、长文自增；插件槽位独立成条</h1>
+    <p class="sub">输入框改为 <b>一行起、6 行封顶、随内容自动增高</b>（普通输入 1 行，Shift+Enter 自动长，超过 6 行内部滚动）；插件按钮不再挤在 <code>.composer-options</code> 里，而是在卡片底部单独占一条 <b>6 格插件槽位条</b>（第 6 格固定为扩展设置）。附件 / 模型 / 思考深度 / 发送保持一行。工具栏预留插件组：4 格置顶（手机 2 格）+ ··· 展开全部并管理。</p>
+  </section>
+  <section class="card">
+    <h2>孔位与交互</h2>
+    <div class="grid">
+      <div class="tile"><h3>输入框</h3><p>一行起（390×844 下输入区约 170px → 约 116px），写长文可自动到 6 行；再长在框内滚动。空会话与对话中使用同一规则。</p></div>
+      <div class="tile"><h3>插件槽位条（输入框底）</h3><p>6 个 36×34 槽位，水平排列、左对齐。Voice Input 占 1-2（麦克风 / 润色）+ 第 6（扩展设置），3-5 留给后续插件。</p></div>
+      <div class="tile"><h3>顶部工具栏</h3><p>4 个置顶位（手机 2）+ 1 个「···」展开位。弹出面板列出「已置顶 / 折叠」两层，图钉切换层级，长按拖动排序。</p></div>
+      <div class="tile"><h3>扩展设置</h3><p>并入宿主「运行时设置」检查器，新增「扩展」分区（按插件折叠卡）；槽位第 6 格齿轮直接跳到该分区。</p></div>
+    </div>
+  </section>
+  <div class="switch-demo" role="group" aria-label="演示开关">
+    <button data-ctl="slots" aria-pressed="false">显示预留槽位</button>
+    <button data-ctl="mode-none" aria-pressed="false">无插件</button>
+    <button data-ctl="mode-voice" aria-pressed="false">仅 Voice Input</button>
+    <button data-ctl="mode-full" aria-pressed="false">+ 工具栏插件</button>
+    <button data-ctl="scene-welcome" aria-pressed="true">空会话</button>
+    <button data-ctl="scene-chat" aria-pressed="false">对话中</button>
+  </div>
+  <div id="stage"></div>
+  <div class="legend">
+    <h3>改动清单（只调位置，不改功能）</h3>
+    <table>
+      <tr><td>输入框</td><td><code>.workspace .composer textarea { height:84px }</code> → <code>min-height: 1 行</code>，JS 按 <code>scrollHeight</code> 自动增高到 6 行；移动端 92px → 1 行起</td></tr>
+      <tr><td>插件槽位</td><td>宿主提供 <code>.composer-plugin-rail</code> 6 格容器与 <code>data-plugin-slot</code>；Voice Input 的 3 个按钮改挂到槽位 1/2/6，不再追加进 <code>.composer-options</code></td></tr>
+      <tr><td>工具栏</td><td><code>.toolbar-actions</code> 左侧插入 <code>.tb-plugin-group</code>（4 格 + ⋯）；手机容量 2 格，多余进「⋯」</td></tr>
+      <tr><td>设置入口</td><td><code>RuntimePanel</code> 底部新增「扩展」分区，按插件渲染折叠卡（Voice Input 的 STT/润色表单迁入）</td></tr>
+    </table>
+  </div>
+  <footer class="page-foot">静态演示 · design token 取自 packages/rpi-web/frontend/src/styles.css · 功能集合与 rpi-web 0.2.10-preview 一致，虚线格为插件预留槽位</footer>
+</main>
+<script src="assets/theme.js"></script>
+<script src="assets/stage.js"></script>
+</body>
+</html>

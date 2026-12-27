@@ -1,0 +1,422 @@
+/* Plugin-slot & composer experiments for rpi-web. Scoped: .phone = 390x844 mobile,
+   .desk = 1008px desktop. Shared chrome lives in base.css. */
+
+/* ---------- welcome (identical to current rpi-web) ---------- */
+.rw-welcome { margin: auto 0; text-align: center; }
+.rw-welcome .proj { font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
+.rw-welcome h1 { font-size: 25px; letter-spacing: -.8px; margin: 18px 0 10px; font-weight: 650; }
+.rw-welcome p { font-size: 13px; color: var(--muted); margin: 0; }
+.rw-suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 28px auto 0; }
+.rw-suggestions button {
+  display: flex; align-items: center; gap: 8px; text-align: left; justify-content: center;
+  min-height: 44px; padding: 10px 12px; font-size: 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--soft); color: var(--text);
+}
+.rw-suggestions button svg { color: var(--muted); flex: none; }
+.rw-suggestions button.span { grid-column: span 2; justify-self: center; }
+
+/* ---------- status bar / toolbar ---------- */
+.rw-toolbar { position: relative; }
+.rw-conn { display: inline-flex; align-items: center; justify-content: center; width: 15px; margin: 0 4px; flex: none; }
+.tb-plugin-divider { width: 1px; height: 18px; background: var(--line); margin: 0 3px; flex: none; }
+.tb-slot {
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 7px; background: transparent;
+  color: var(--muted); display: inline-flex; align-items: center; justify-content: center; flex: none; position: relative;
+}
+.tb-slot:hover { background: var(--hover); color: var(--text); }
+.tb-slot[aria-pressed="true"] { background: var(--hover); color: var(--text); }
+.tb-more { position: relative; }
+.tb-badge {
+  position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--blue); border: 1.5px solid var(--bg);
+}
+/* overflow popover (shared by phone + desktop) */
+.tb-popover {
+  position: absolute; top: 52px; right: 8px; z-index: 60; width: 212px;
+  padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  box-shadow: 0 10px 34px #1d1d2522; display: none;
+}
+.tb-popover.open { display: block; }
+.tb-pop-title { font-size: 10px; color: var(--muted); padding: 2px 4px 6px; display: flex; justify-content: space-between; align-items: center; }
+.tb-pop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tb-pop-grid button {
+  height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9px;
+}
+.tb-pop-grid button:hover { background: var(--hover); }
+.tb-pop-list { display: flex; flex-direction: column; gap: 1px; }
+.tb-pop-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 7px; }
+.tb-pop-row:hover { background: var(--hover); }
+.tb-pop-row .grip { color: var(--muted); opacity: .55; display: inline-flex; }
+.tb-pop-row .name { flex: 1; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-pop-row .pin { border: 0; background: transparent; color: var(--muted); width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.tb-pop-row .pin.on { color: var(--blue-text); background: var(--blue-soft); }
+.tb-pop-foot {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 7px;
+  border-top: 1px solid var(--line); font-size: 10px; color: var(--muted);
+}
+.tb-pop-foot a { font-size: 10px; }
+/* second-tier toolbar drawer (scheme C) */
+.tb-drawer {
+  position: absolute; left: 0; right: 0; top: 60px; z-index: 19; display: none;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  box-shadow: 0 12px 28px #1d1d2518; padding: 8px 12px 10px;
+}
+.tb-drawer.open { display: block; }
+.tb-drawer-head { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+.tb-drawer-row { display: flex; align-items: center; gap: 6px; }
+.tb-drawer-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tb-drawer-item .tb-slot { border: 1px solid var(--line); background: var(--surface); }
+.tb-drawer-item .tb-slot.pinned { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); color: var(--blue-text); }
+.tb-drawer-item em { font-style: normal; font-size: 8px; color: var(--muted); }
+
+/* ---------- plugin slots inside the composer ---------- */
+.plugin-rail { display: flex; align-items: center; gap: 4px; }
+.slot-cell {
+  width: 36px; height: 34px; position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.slot-btn {
+  width: 36px; height: 34px; border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.slot-btn > svg { width: 13px; height: 13px; }
+.slot-ph { position: absolute; inset: 2px; border-radius: 6px; display: none; }
+body.show-slots .slot-ph { display: block; border: 1px dashed color-mix(in srgb, var(--muted) 42%, transparent); }
+body.plugins-3 .slot-extra { display: none; }
+.slot-cell.hide-when-3 .slot-ph { display: none; }
+
+/* options (attach / model / thinking) */
+.rw-icopt { width: 36px; height: 34px; min-height: 34px; padding: 0; justify-content: center; }
+.rw-model { max-width: 128px; }
+.rw-model .trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92px; }
+.rw-think { flex: none; }
+
+/* ---------- scheme A: auto-grow single line + footer rail ---------- */
+.phone .rw-composer-area { padding: 10px 14px 13px; background: var(--bg); position: relative; flex: none; }
+.phone .rw-composer {
+  padding: 0 0 7px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  display: flex; flex-direction: column; box-shadow: 0 3px 16px #00000005; position: relative; overflow: visible;
+}
+.phone .rw-composer textarea {
+  padding: 13px 14px 8px; font-size: 16px; line-height: 1.65; min-height: 0; height: auto; width: 100%;
+}
+.rw-composer-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 8px; padding: 6px 2px 0; }
+.rw-composer-foot .rw-options { order: 1; max-width: calc(100% - 44px); }
+.rw-composer-foot .rw-send { order: 2; margin-left: auto; }
+.rw-composer-foot .plugin-rail { order: 3; flex-basis: 100%; margin-top: 2px; padding: 4px 4px 0; border-top: 1px solid var(--line); }
+.rw-composer-foot .plugin-rail:empty { display: none; }
+.rw-metrics { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding: 3px 12px 1px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rw-metrics .readouts { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.rw-metrics .more { color: var(--muted); background: transparent; border: 0; padding: 2px 4px; font-size: 9px; }
+.rw-metric { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rw-metric strong { color: var(--text); font-weight: 550; }
+.rw-metric svg { opacity: .75; }
+
+/* ---------- scheme B: composer card + top plugin strip ---------- */
+.phone .rw-composer.b { padding-top: 0; overflow: hidden; }
+.plugin-strip {
+  display: flex; align-items: center; gap: 4px; padding: 5px 8px; margin: 0 -0px;
+  background: var(--soft); border-bottom: 1px solid var(--line); min-height: 42px;
+}
+.plugin-strip .slot-cell { width: 32px; height: 30px; }
+.plugin-strip .slot-btn { width: 32px; height: 30px; }
+.plugin-strip .chip-label { display: none; font-size: 10px; color: var(--muted); margin-left: 2px; }
+.phone .rw-composer.b .rw-composer-foot .plugin-rail { display: none; }
+.rw-composer.b .rw-options { max-width: calc(100% - 44px); }
+
+/* ---------- scheme C: two-line rest + pinned expand + slot tray ---------- */
+.phone .rw-composer.c .c-input { position: relative; }
+.c-pin {
+  position: absolute; right: 6px; top: 7px; width: 24px; height: 24px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+}
+.c-pin[aria-pressed="true"] { background: var(--hover); color: var(--text); }
+.slot-tray {
+  display: flex; align-items: center; gap: 4px; width: fit-content; margin: 6px 8px 0; padding: 3px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--soft);
+}
+.slot-tray .slot-cell, .slot-tray .slot-btn { width: 34px; height: 32px; }
+.phone .rw-composer.c .rw-composer-foot .plugin-rail { display: none; }
+
+/* ---------- scheme D: focus-expand pill + expanded sheet ---------- */
+.d-pill {
+  display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 4px 6px 4px 8px;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--surface);
+  box-shadow: 0 3px 16px #00000005; cursor: text;
+}
+.d-pill .pill-text { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-pill .rw-send { width: 34px; height: 34px; border-radius: 50%; }
+.d-pill .slot-cell, .d-pill .slot-btn { width: 34px; height: 34px; }
+body.d-collapsed .phone .rw-composer.d { display: none; }
+body:not(.d-collapsed) .phone .d-pill { display: none; }
+.phone .rw-composer.d .rw-composer-foot .plugin-rail { order: 3; flex-basis: 100%; }
+.d-collapse {
+  position: absolute; right: 6px; top: 7px; width: 24px; height: 24px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------- scheme E: plugin rail outside the composer ---------- */
+.phone .rw-composer-area.e { display: flex; flex-direction: column; gap: 6px; }
+.e-rail {
+  width: fit-content; padding: 3px 6px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); box-shadow: 0 2px 10px #00000006;
+}
+.phone .rw-composer-area.e .rw-composer-foot .plugin-rail { display: none; }
+
+/* ---------- current (baseline) ---------- */
+.phone .rw-composer.current textarea { height: 92px; min-height: 92px; overflow-y: auto; }
+.phone .rw-composer.current .rw-composer-foot { flex-wrap: nowrap; align-items: center; }
+.phone .rw-composer.current .rw-options { max-width: calc(100% - 44px); flex-wrap: wrap; }
+.phone .rw-composer.current .plugin-rail { display: inline-flex; }
+.callout-dot {
+  position: absolute; z-index: 8; width: 18px; height: 18px; border-radius: 50%;
+  background: #e5484d; color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  box-shadow: 0 2px 6px #0003;
+}
+
+/* ---------- desktop (1008px) ---------- */
+.desk {
+  width: 1008px; height: 560px; display: flex; border: 1px solid var(--line); border-radius: 14px;
+  overflow: hidden; background: var(--bg); box-shadow: var(--shadow); position: relative; font-size: 13px;
+}
+.desk, .desk * { }
+.d-sidebar {
+  width: 248px; flex: none; background: var(--sidebar); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; padding: 14px 10px 10px;
+}
+.d-brand { display: flex; align-items: center; gap: 8px; padding: 2px 8px 12px; font-weight: 700; font-size: 15px; }
+.d-brand .logo { width: 22px; height: 22px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; }
+.d-side-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 7px; color: var(--text); font-size: 12px; }
+.d-side-row .kbd { margin-left: auto; font-size: 9px; color: var(--muted); }
+.d-side-label { font-size: 10px; color: var(--muted); padding: 12px 9px 4px; letter-spacing: .3px; }
+.d-side-sess { padding: 6px 9px; border-radius: 7px; font-size: 11.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; align-items: center; }
+.d-side-sess.active { background: var(--soft); }
+.d-side-sess .t { overflow: hidden; text-overflow: ellipsis; }
+.d-side-sess .age { margin-left: auto; color: var(--muted); font-size: 9.5px; flex: none; }
+.d-side-bottom { margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; }
+.d-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.d-toolbar {
+  height: 60px; flex: none; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--bg); gap: 10px; position: relative;
+}
+.d-toolbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.d-toolbar-left b { color: var(--text); font-weight: 550; font-size: 12.5px; }
+.d-toolbar-actions { display: flex; align-items: center; gap: 4px; min-width: 0; flex-shrink: 0; }
+.d-toolbar-actions .rw-icon-btn { width: 30px; height: 30px; }
+.d-conn { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin: 0 8px; }
+.d-transcript { flex: 1; min-height: 0; overflow: hidden; padding: 18px 32px 6px; display: flex; flex-direction: column; gap: 10px; }
+.d-msg.user { align-self: flex-end; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; max-width: 70%; }
+.d-row { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+.d-row .ok { color: var(--green); }
+.d-row .ms { margin-left: auto; font-size: 10px; }
+.d-assistant { font-size: 12px; line-height: 1.7; color: var(--text); }
+.d-assistant code { font-size: 11px; }
+.d-aside-note { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.d-composer-area { flex: none; padding: 10px 32px 14px; position: relative; }
+.d-composer-area .rw-composer {
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column;
+  padding: 0 0 6px; box-shadow: 0 3px 16px #00000005; position: relative; overflow: visible;
+}
+.desk .rw-composer textarea {
+  display: block; width: 100%; resize: none; background: none; border: 0; outline: none;
+  font-size: 14px; line-height: 1.65; color: var(--text); padding: 13px 15px 6px;
+}
+.desk .rw-composer textarea::placeholder { color: var(--muted); }
+.desk .rw-composer-foot { margin: 0 10px; padding: 5px 2px 0; flex-wrap: nowrap; }
+.desk .rw-composer-foot .rw-options { max-width: none; order: 1; }
+.desk .rw-composer-foot .plugin-rail {
+  order: 2; flex-basis: auto; margin: 0 0 0 auto; padding: 0 8px 0 6px; border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.desk .rw-composer-foot .rw-send { order: 3; width: 31px; height: 31px; }
+.desk .slot-cell, .desk .slot-btn { width: 30px; height: 28px; }
+.desk .rw-metrics { margin-top: 1px; padding: 3px 12px 1px; font-size: 9px; }
+.desk .tb-popover { top: 48px; right: 14px; }
+.desk .tb-drawer { top: 60px; padding: 10px 24px 12px; }
+.desk .tb-drawer-item .tb-slot { width: 34px; height: 34px; }
+.desk .plugin-strip { padding: 6px 10px; gap: 6px; min-height: 44px; }
+.desk .plugin-strip .slot-cell { width: 34px; height: 30px; }
+.desk .plugin-strip .slot-btn { width: 34px; height: 30px; }
+.desk .plugin-strip .chip-label { display: inline; font-size: 10.5px; color: var(--text); }
+.desk .plugin-strip .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); height: 28px; white-space: nowrap; }
+.desk .plugin-strip > .slot-cell { width: auto; min-width: 34px; flex: none; }
+.desk .plugin-strip > .slot-cell.has-plugin { width: auto; }
+.desk .plugin-strip > .slot-cell.has-plugin > .slot-btn { width: auto; padding: 0 8px; }
+.desk .plugin-strip .chip.slot-empty-chip { width: 30px; padding: 0; justify-content: center; border-style: dashed; opacity: .0; }
+body.show-slots .desk .plugin-strip .chip.slot-empty-chip { opacity: .65; }
+.desk .slot-tray { margin: 0 8px 0 auto; }
+.desk .d-pill { max-width: 560px; margin: 0 auto; }
+body.d-collapsed .desk .rw-composer.d { display: none; }
+body:not(.d-collapsed) .desk .d-pill { display: none; }
+.desk .rw-composer-area.e { display: flex; align-items: flex-end; gap: 8px; }
+.desk .rw-composer-area.e .rw-composer { flex: 1; min-width: 0; }
+.desk .e-rail {
+  width: auto; display: grid; grid-template-columns: repeat(2, 34px); gap: 3px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 1px;
+}
+.desk .e-rail .slot-cell, .desk .e-rail .slot-btn { width: 34px; height: 32px; }
+.desk .rw-composer-foot .plugin-rail:empty { display: none; border: 0; padding: 0; margin: 0; }
+body.plugins-0 .plugin-rail, body.plugins-0 .plugin-strip, body.plugins-0 .e-rail,
+body.plugins-0 .slot-tray, body.plugins-0 .tb-plugin-group { display: none !important; }
+
+/* highlight target areas when "显示预留槽位" is on */
+body.show-slots .slot-tray { border-style: dashed; border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+body.show-slots .plugin-strip { outline: 1px dashed color-mix(in srgb, var(--blue) 28%, transparent); outline-offset: -4px; }
+body.show-slots .tb-plugin-group { outline: 1px dashed color-mix(in srgb, var(--blue) 30%, transparent); outline-offset: 2px; border-radius: 9px; }
+.tb-plugin-group { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px; }
+
+/* measure readout */
+.measure-out { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.measure-out b { color: var(--text); }
+
+/* ---------- desktop scheme-specific geometry ---------- */
+.desk .rw-composer-area { flex: none; padding: 10px 32px 14px; position: relative; }
+.desk .d-composer-area { flex: none; padding: 10px 32px 14px; position: relative; }
+.desk .d-composer-area .rw-composer {
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column;
+  padding: 0 0 6px; box-shadow: 0 3px 16px #00000005; position: relative; overflow: visible;
+}
+.desk .rw-composer-area .rw-composer { border-radius: 14px; }
+.desk .rw-composer-area textarea { padding: 13px 15px 6px; }
+.desk .rw-composer-area .rw-composer-foot .rw-options { max-width: none; }
+.desk .rw-composer-area .rw-composer-foot { margin: 0 10px; padding: 5px 2px 0; flex-wrap: nowrap; }
+.desk .rw-composer-area .rw-composer-foot .plugin-rail {
+  flex-basis: auto; margin: 0 0 0 auto; padding: 0 8px 0 6px; border-top: 0; border-left: 1px solid var(--line);
+  display: inline-flex; order: 2;
+}
+.desk .rw-composer-area .rw-composer-foot .rw-send { order: 3; margin-left: 6px; width: 31px; height: 31px; }
+.desk .rw-composer-area .rw-composer-foot .rw-options { order: 1; }
+.desk .rw-composer-area .plugin-strip {
+  display: flex; align-items: center; gap: 4px; padding: 6px 10px; margin: 0; min-height: 44px;
+  background: var(--soft); border-bottom: 1px solid var(--line);
+}
+.desk .rw-composer-area .plugin-strip .slot-btn { width: 34px; height: 30px; }
+.desk .rw-composer-area .slot-tray { margin: 0 8px 0 auto; order: 2; border-top: 0; }
+.desk .rw-composer-area .rw-composer-foot .plugin-rail { display: none; }
+.phone .rw-composer.c .c-input { padding-right: 30px; }
+.desk .rw-composer-area .d-pill { max-width: 560px; margin: 0 auto; }
+.desk .rw-composer-area.e .rw-composer { flex: 1; min-width: 0; }
+.desk .rw-composer-area.ee { display: flex; align-items: flex-end; gap: 8px; }
+.desk .rw-composer-area.ee .e-rail { display: grid; grid-template-columns: repeat(2, 34px); gap: 3px; padding: 4px; margin-bottom: 1px; }
+.desk .e-rail.plugin-rail { display: grid; }
+body.plugins-0 .e-rail.plugin-rail { display: none !important; }
+.desk .rw-composer-area.ee .e-rail .slot-cell, .desk .rw-composer-area.ee .e-rail .slot-btn { width: 34px; height: 32px; }
+.desk .tb-popover { top: 48px; right: 14px; z-index: 60; }
+.desk .tb-drawer { position: absolute; left: 0; right: 0; top: 60px; z-index: 19; }
+.desk .tb-plugin-group { display: inline-flex; align-items: center; gap: 2px; }
+.desk .tb-slot { width: 30px; height: 30px; }
+.desk .rw-composer-area.current .rw-composer { overflow: visible; }
+
+/* phone scheme specifics */
+.phone .rw-composer-area { padding: 10px 14px 13px; }
+.phone .rw-composer-area.current { padding-right: 14px; }
+.phone .rw-composer-area.a .rw-composer-foot { align-items: center; }
+.phone .rw-composer-area.a .rw-options { max-width: calc(100% - 44px); }
+.phone .rw-composer-area.d .rw-composer-foot .plugin-rail { order: 3; flex-basis: 100%; }
+
+/* dotted slot visibility helpers */
+body:not(.show-slots) .slot-ph { display: none !important; }
+body.show-slots .slot-cell .slot-ph { display: block; }
+body.show-slots .slot-cell.has-plugin .slot-ph { display: none; }
+.slot-btn.pressed { background: var(--hover); color: var(--text); }
+
+/* stack: phone first, desktop below on its own row; scale down only if the
+   viewport cannot fit 1008px so the whole desktop replica stays visible */
+.phone-wrap { flex-direction: column; align-items: flex-start; }
+.desk-col { width: 100%; min-width: 0; }
+.desk-scroll { width: 100%; overflow-x: auto; padding-bottom: 6px; }
+@media (max-width: 1090px) {
+  .desk-scroll .desk { zoom: .78; }
+}
+
+@media (max-width: 430px) {
+  .phone { width: 100%; max-width: 390px; }
+  .phone-wrap { gap: 12px; }
+  main.page { padding-left: 8px; padding-right: 8px; }
+}
+
+/* C tray in foot: no border top, sits right of options */
+.phone .rw-composer.c .slot-tray { margin: 0 0 0 2px; border-top: 0; padding: 2px; }
+.desk .rw-composer-area .rw-composer-foot .slot-tray { order: 2; margin: 0 6px 0 auto; }
+.desk .rw-composer-area .rw-composer.c .c-input { padding-right: 34px; }
+
+/* Textarea heights: only the baseline (4-line) composer keeps the fixed 92px.
+   Every proposal sets its own resting height (1 line / 2 lines / manual). */
+.phone .rw-composer:not(.current) textarea,
+.desk .rw-composer:not(.current) textarea { min-height: 0; height: auto; }
+.phone .rw-composer.b textarea,
+.desk .rw-composer.b textarea { min-height: 0; }
+.phone .rw-composer.c textarea,
+.desk .rw-composer.c textarea { min-height: 0; }
+
+/* Phone toolbar: keep the session title readable when plugin slots are present */
+@media (max-width: 430px) {
+  .phone .tb-plugin-group { gap: 0; }
+  .phone .tb-slot { width: 28px; min-width: 28px; height: 30px; }
+  .phone .tb-plugin-divider { margin: 0 2px; height: 14px; }
+  .phone .rw-conn { width: 11px; margin: 0 2px; }
+  .phone .rw-switcher { gap: 4px; padding: 4px 2px; }
+}
+
+/* D pill carries its metrics inside the same rounded card */
+.phone .d-pill, .desk .d-pill {
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 8px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  box-shadow: 0 3px 16px #00000005; cursor: text; max-width: 100%;
+}
+.phone .d-pill { flex-wrap: wrap; }
+.phone .d-pill .pill-row { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+.desk .d-pill { width: min(560px, 100%); margin: 0 auto; padding: 0; flex-direction: column; align-items: stretch; }
+.desk .d-pill .pill-row { display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 12px; min-width: 0; }
+.desk .d-pill .rw-metrics { margin: 0; border-top: 1px solid var(--line); padding: 3px 12px 2px; border-radius: 0 0 16px 16px; }
+.phone .d-pill .rw-metrics { flex-basis: 100%; margin: 0; border-top: 1px solid var(--line); padding: 3px 8px 1px; border-radius: 0 0 14px 14px; }
+.phone .d-pill .pill-text, .desk .d-pill .pill-text { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .d-pill .pill-text { font-size: 13px; }
+.phone .d-pill .rw-send, .desk .d-pill .rw-send { width: 34px; height: 34px; border-radius: 50%; }
+.phone .d-pill .slot-cell, .phone .d-pill .slot-btn { width: 32px; height: 32px; }
+.desk .d-pill .slot-cell, .desk .d-pill .slot-btn { width: 32px; height: 30px; }
+
+/* A: desktop rail sits on its own row inside the card, under the options row */
+.desk .rw-composer-area .slot-rail-row {
+  order: 4; flex-basis: 100%; display: flex; align-items: center; gap: 4px;
+  padding: 4px 2px 2px; margin-top: 2px; border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.desk .rw-composer-area .slot-rail-row .slot-cell { width: 32px; height: 30px; }
+.desk .rw-composer-area .slot-rail-row .slot-btn { width: 32px; height: 30px; }
+.desk .rw-composer-area.ea .rw-composer-foot { flex-wrap: wrap; }
+.desk .rw-composer-area.ea .rw-composer-foot .plugin-rail { display: none; }
+
+/* C: phone tray sits above the options row as its own strip, desktop inline */
+.phone .rw-composer.c .slot-tray.phone-tray { margin: 4px 8px 0; border-top: 0; padding: 3px; width: fit-content; }
+.phone .rw-composer.c .slot-tray.phone-tray + * { }
+.desk .rw-composer-area .rw-composer-foot .slot-tray { order: 2; margin: 0 6px 0 auto; }
+
+/* C desktop: tray sits just left of send, send stays right */
+.desk .rw-composer-area .rw-composer.c .rw-composer-foot .slot-tray { margin: 0 6px 0 auto; }
+.desk .rw-composer-area .rw-composer.c .rw-composer-foot .rw-send { order: 3; margin-left: 6px; }
+/* C phone: tray between textarea and options is the intended card-internal strip */
+.phone .rw-composer.c .slot-tray.phone-tray { margin: 2px 8px 4px; border-top: 0; }
+
+/* demo-page responsiveness: tables scroll, no horizontal page overflow on phones */
+.card { max-width: 100%; overflow-x: auto; }
+@media (max-width: 560px) {
+  main.page { padding: 18px 10px 48px; }
+  .hero h1 { font-size: 20px; }
+  .desk-scroll { overflow-x: auto; }
+  .phone-wrap { align-items: stretch; }
+  .phone { width: 100%; max-width: 390px; height: 780px; margin: 0 auto; }
+}
+html, body { max-width: 100%; overflow-x: hidden; }
+.card { width: 100%; min-width: 0; }
+.card > table { display: block; overflow-x: auto; }
+@media (max-width: 560px) {
+  .card > table, .card .legend table { display: block; overflow-x: auto; white-space: normal; }
+  .desk-col, .phone-wrap { max-width: 100%; overflow: hidden; }
+  .desk-scroll { max-width: 100%; }
+  .desk-scroll .desk { zoom: .36; }
+  .plan-grid, .grid { grid-template-columns: 1fr; }
+  .topbar strong { font-size: 12px; }
+  .topbar .back { margin-left: 4px; }
+  .switch-demo button { padding: 4px 9px; font-size: 11px; }
+}

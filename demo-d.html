@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>方案 D · 胶囊折叠 / 聚焦展开 · rpi-web UI 槽位重设计</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+<link rel="stylesheet" href="assets/base.css"/>
+<link rel="stylesheet" href="assets/slots.css"/>
+</head>
+<body data-scheme="d">
+<header class="topbar">
+  <div><strong>方案 D · 胶囊折叠 / 聚焦展开</strong><a class="back" href="index.html">← 返回总览</a></div>
+  <div class="theme-mode" role="group" aria-label="主题">
+    <button aria-pressed="true" data-t="system">随系统</button>
+    <button aria-pressed="false" data-t="light">浅色</button>
+    <button aria-pressed="false" data-t="dark">深色</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <h1>D · 平时是胶囊条，点击才展开输入卡片</h1>
+    <p class="sub">平时输入区只有一条 <b>48px 胶囊</b>（占位文字 + 附件 + 麦克风 + 发送），点一下或开始打字就展开成完整输入卡片（1 行起自增、6 行封顶、6 格插件槽位条）；点右上角收起按钮回到胶囊。目的：最大化故事区（对话记录）可视高度——手机空会话里对话区多出约 <b>90px</b>，有消息时多出约 <b>90px</b>。工具栏与设置入口同方案 A（置顶 4 + ⋯；扩展设置并入运行时设置「扩展」分区）。</p>
+  </section>
+  <section class="card">
+    <h2>孔位与交互</h2>
+    <div class="grid">
+      <div class="tile"><h3>胶囊态</h3><p>单行 48px：占位文字（或当前草稿首行）+ 附件 + 麦克风（Voice Input 主按钮）+ 发送。再按需放 1 个次要按钮位。</p></div>
+      <div class="tile"><h3>展开态</h3><p>1 行起、6 行封顶的输入框 + 底部 6 格插件槽位条 + 指标行；右上角收起按钮。</p></div>
+      <div class="tile"><h3>顶部工具栏</h3><p>4 置顶 + ⋯（手机 2）；⋯ 面板分层管理 + 图钉 + 拖动排序。</p></div>
+      <div class="tile"><h3>扩展设置</h3><p>入口从输入框移出，进入宿主运行时设置检查器的「扩展」分区；与「管理供应商」并列。</p></div>
+    </div>
+  </section>
+  <div class="switch-demo" role="group" aria-label="演示开关">
+    <button data-ctl="slots" aria-pressed="false">显示预留槽位</button>
+    <button data-ctl="mode-none" aria-pressed="false">无插件</button>
+    <button data-ctl="mode-voice" aria-pressed="false">仅 Voice Input</button>
+    <button data-ctl="mode-full" aria-pressed="false">+ 工具栏插件</button>
+    <button data-ctl="scene-welcome" aria-pressed="true">空会话</button>
+    <button data-ctl="scene-chat" aria-pressed="false">对话中</button>
+  </div>
+  <div id="stage"></div>
+  <div class="legend">
+    <h3>改动清单（只调位置，不改功能）</h3>
+    <table>
+      <tr><td>输入区</td><td>新增胶囊态 <code>.composer-pill</code>（48px）；空输入且失焦时显示，聚焦/点击/有草稿时展开（沿用现有 textarea 与提交逻辑）</td></tr>
+      <tr><td>插件槽位</td><td>展开态底部 6 格槽位条（同 A）；胶囊态只外露麦克风 1 个 + 1 个预留位</td></tr>
+      <tr><td>工具栏</td><td>同 A：4 置顶 + ⋯ 分层管理</td></tr>
+      <tr><td>设置入口</td><td>同 A：运行时设置检查器新增「扩展」分区</td></tr>
+    </table>
+  </div>
+  <footer class="page-foot">静态演示 · design token 取自 packages/rpi-web/frontend/src/styles.css · 功能集合与 rpi-web 0.2.10-preview 一致，虚线格为插件预留槽位</footer>
+</main>
+<script src="assets/theme.js"></script>
+<script src="assets/stage.js"></script>
+</body>
+</html>
