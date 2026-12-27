@@ -31,7 +31,7 @@
 <main class="page">
   <section class="hero">
     <h1>为插件预留孔位，同时把输入框收回来</h1>
-    <p class="sub">2026-12-26 · 基线 rpi-web 0.2.x（<code>packages/rpi-web/frontend/src</code>，Voice Input 0.1.0-voice.2）。五套方案 + 现状复刻，每页都带手机（390×844）与桌面（1008×560）双视图，可视化开关：<b>显示预留槽位 / 无插件 / 仅 Voice Input / + 工具栏插件 / 空会话 / 对话中</b>。全部功能与现状一一对应，只调整位置与结构；虚线框是给后续插件预留的孔位。</p>
+    <p class="sub">2026-12-27 更新 · 基线 rpi-web 0.2.x（<code>packages/rpi-web/frontend/src</code>，Voice Input 0.1.0-voice.2）。E 方案已采用，另出 <a href="#e-adaptive">E1–E5 五个自适应变体</a>。五套方案 + 现状复刻，每页都带手机（390×844）与桌面（1008×560）双视图，可视化开关：<b>显示预留槽位 / 无插件 / 仅 Voice Input / + 工具栏插件 / 空会话 / 对话中</b>。全部功能与现状一一对应，只调整位置与结构；虚线框是给后续插件预留的孔位。</p>
   </section>
 
   <section class="card">
@@ -74,11 +74,29 @@
         <span class="mini"><i>48px 胶囊</i><i>聚焦展开</i><i>底部 6 槽</i><i>运行时设置 › 扩展</i></span>
       </a>
       <a class="plan-card" href="demo-e.html">
-        <span class="tag">方案 E · 宿主最解耦</span>
+        <span class="tag">方案 E · 宿主最解耦（已采用，含 5 个自适应变体）</span>
         <strong>插件坞独立于输入框</strong>
-        <span class="desc">插件坞在输入卡片外侧（手机单行 6 格 / 桌面 2×3），卡片内只剩输入与运行时控件；扩展设置升为侧栏底部一级「扩展」条目；工具栏吸附弹层分已置顶/折叠两层。</span>
-        <span class="mini"><i>输入框 1 行起</i><i>卡片外插件坞</i><i>侧栏「扩展」</i><i>工具栏两层</i></span>
+        <span class="desc">插件坞在输入卡片外侧（固定 6 格），卡片内只剩输入与运行时控件；扩展设置升为侧栏底部一级「扩展」条目；工具栏吸附弹层分已置顶/折叠两层。<b>E1–E5</b> 针对「只用了 3 个槽位却画 6 格、留白过多」重做，见下节。</span>
+        <span class="mini"><i>输入框 1 行起</i><i>卡片外插件坞</i><i>侧栏「扩展」</i><i>E1–E5 自适应</i></span>
       </a>
+    </div>
+  </section>
+
+  <section class="card" id="e-adaptive">
+    <h2>方案 E 的五个自适应变体（按已用槽位数压缩）</h2>
+    <p class="note" style="margin:0 0 12px">E 已定为方向，但原版把 6 个槽位全画出来：实际只有 Voice Input 的 3 个（麦克风 / 润色 / 固定设置）在用，中间空 2 格，且坞与卡片间距固定、竖排成 2×3。下面 5 版都遵循同一个槽位契约（普通 1–4、折叠 5、固定设置 6），但<b>只渲染已用槽位</b>，并让<b>排列方向、列数、坞–卡片间距、格子尺寸</b>随已用槽位数联动；未用槽位只在打开「显示预留槽位」时以虚线出现（且缩成 18px 小格，不撑大坞）。</p>
+    <table class="bigtable" style="display:block;overflow-x:auto">
+      <thead><tr><th>变体</th><th>坞的位置与形态</th><th>3 槽（仅 Voice Input）</th><th>4 槽 / 6 槽满载</th><th>坞–卡片间距</th><th>手机 / 桌面输入区高</th></tr></thead>
+      <tbody>
+        <tr><td><a href="demo-e1.html">E1 竖列坞</a></td><td>卡片左侧独立胶囊坞</td><td>手机横排 1×3（116×42）；桌面竖排 1×3（42×116）</td><td>桌面 ≤4 槽竖排 1×N；5–6 槽转 2×3</td><td>6 / 4 / 3px</td><td>190 / 140px</td></tr>
+        <tr><td><a href="demo-e2.html">E2 共边坞</a></td><td>与卡片共边、零间距融合</td><td>手机顶部浅底横条（与卡片同宽 360×41）；桌面左侧竖条（41×116）</td><td>同 E1 的列数规则，但间距恒为 0</td><td>0（共边）</td><td>183 / 140px</td></tr>
+        <tr><td><a href="demo-e3.html">E3 折叠 +N 坞</a></td><td>左侧独立坞，折叠槽收成 +N</td><td>仅 3 格（118×42），间距 6px</td><td>满载默认 4 格（+2 角标）；点按就地展开为 6 格</td><td>6 / 4 / 3px</td><td>188 / 140px</td></tr>
+        <tr><td><a href="demo-e4.html">E4 顶角坞</a></td><td>卡片右上角外侧横排一行</td><td>128×44，整条坞在卡片上方只占一条横向角落</td><td>3–4 槽横排（36→34px）；5–6 槽 2×3（32px）</td><td>6 / 4 / 2px</td><td>192 / 186px</td></tr>
+        <tr><td><a href="demo-e5.html">E5 无框侧贴</a></td><td>无边框无底色 32px 图标贴右侧</td><td>手机右上横排 104×32；桌面右侧竖排 32×104</td><td>桌面 ≤4 槽竖排 1×N；满 6 槽转 2×3</td><td>6 / 4 / 3px</td><td>180 / 136px</td></tr>
+      </tbody>
+    </table>
+    <div class="reco" style="margin-top:12px">
+      <p style="margin:0"><b>取舍建议：</b>想「少占高度、保留容器感」选 <b>E1</b>（结构最简，只是把列数与间距随槽数收紧）；想「彻底不留缝」选 <b>E2</b>；想「折叠槽也不预占位置」选 <b>E3</b>；想「卡片全宽 + 坞在角上」选 <b>E4</b>；要视觉最轻、几乎只有三个图标贴边，选 <b>E5</b>（桌面输入区 136px，仅比无插件时的 136px 多 0）。五版都支持三种插件载荷（无 / Voice Input 3 槽 / + 工具栏插件 6 槽）与「显示预留槽位」开关。</p>
     </div>
   </section>
 
@@ -92,7 +110,7 @@
         <tr><td>顶部工具栏插件位</td><td>4 置顶 + ⋯ 弹出（手机 2 + ⋯）</td><td>同 A，⋯ 面板为网格 + 管理</td><td>4 置顶 + 展开抽屉（工具栏下沿）</td><td>同 A</td><td>同 A，弹层分已置顶 / 折叠两段</td></tr>
         <tr><td>排序与折叠</td><td>图钉切层级 + 拖动排序</td><td>图钉 + 拖动</td><td>抽屉里图钉 + 拖动</td><td>图钉 + 拖动</td><td>图钉 + 拖动</td></tr>
         <tr><td>扩展设置入口</td><td>运行时设置检查器新增「扩展」分区</td><td>「设置」对话框新增「扩展」分组</td><td>「设置」›「扩展」+ 托盘齿轮直达</td><td>运行时设置 ›「扩展」分区</td><td>侧栏底部一级「扩展」条目</td></tr>
-        <tr><td>手机输入区高度（仅 Voice Input，空输入）</td><td>约 116px（现约 170px）</td><td>约 132px</td><td>约 128px（托盘占 38px）</td><td>胶囊 48px；展开约 116px</td><td>约 120px + 坞 40px</td></tr>
+        <tr><td>手机输入区高度（仅 Voice Input，空输入）</td><td>191px</td><td>211px</td><td>214px</td><td>胶囊 91px；展开 191px</td><td>E 190 / E1 190 / E2 183 / E3 188 / E4 192 / E5 180px</td></tr>
         <tr><td>源码改动面</td><td>中：textarea 自增高 + 槽位组件 + 工具栏组</td><td>中：新增顶部插件条 + ⋯ 面板</td><td>中：新增托盘 + 📌 + 抽屉</td><td>较大：新增胶囊态与展开/收起状态机</td><td>中：新增坞组件 + 侧栏入口</td></tr>
         <tr><td>最适合</td><td>想最快落地、少动结构</td><td>想一眼看清「插件在哪」</td><td>想克制、不新增整条横栏</td><td>最在意对话区可视面积</td><td>想让宿主与插件 UI 彻底解耦</td></tr>
       </tbody>
@@ -107,7 +125,7 @@
     <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:13px">
       <li><b style="color:var(--text)">不改功能</b>：附件、模型选择、思考深度、发送 / 停止 / 继续、排队、语音输入（按住说话 / 润色 / 语音设置）、明细入口、工具栏 4 个按钮、侧栏全部保留。</li>
       <li><b style="color:var(--text)">槽位契约</b>：宿主提供固定 6 个插件槽位（<code>data-plugin-slot="composer-1..6"</code>），其中第 6 格约定为「扩展设置」；工具栏第一层 4 格（手机 2 格）+ 1 个溢出入口，按插件声明 <code>pinned</code> 决定层级、按 <code>order</code> 排序。</li>
-      <li><b style="color:var(--text)">空位规则</b>：默认不画虚线（不干扰视觉），页面上「显示预留槽位」开关才画出所有孔位；插件数量变化只改变已占用格，槽位总数不变。</li>
+      <li><b style="color:var(--text)">空位规则</b>：默认只渲染已用槽位（未用槽不占位、不画虚线）；页面上「显示预留槽位」开关才把未用槽以虚线（18px 小格）展示出来。插件数量变化只改变已用格数量，契约仍是 6 槽。</li>
       <li><b style="color:var(--text)">扩展设置归属</b>：插件自己的配置表单（如 Voice Input 的 STT / 润色）必须落在宿主统一入口下，插件不再自建齿轮按钮与全屏弹窗。</li>
     </ul>
   </section>

@@ -64,11 +64,13 @@
     drawer: false,
     collapsedD: true,
     pinnedEditor: false,
+    eExpanded: false,
+    eFoldOpen: false,
     sheet: null,          // null | "settings"
   };
 
   function pluginCount() {
-    return state.mode === "none" ? 0 : state.mode === "voice" ? 2 : 6;
+    return state.mode === "none" ? 0 : state.mode === "voice" ? 2 : state.mode === "mode4" ? 3 : 6;
   }
   function toolbarPlugins() { return state.mode === "full"; }
   function capacity(isPhone) { return isPhone ? 2 : 4; }
@@ -513,6 +515,166 @@
     );
   }
 
+  /* ---------------- scheme E adaptive variants (e1..e5) ----------------
+     Slot model: normal 1..4, collapsed 5 (overflow), fixed settings 6.
+     Only used slots are rendered; reserved slots appear only when
+     "显示预留槽位" is on. Layout shape adapts to the used count. */
+  const E_NORMAL = [
+    { id: "mic", icon: "mic", label: "按住说话" },
+    { id: "polish", icon: "sparkles", label: "润色提示词" },
+    { id: "subagent", icon: "subagent", label: "子代理（设想）" },
+    { id: "plan", icon: "plan", label: "计划模式（设想）" },
+  ];
+
+  function eDockModel() {
+    const on = state.mode !== "none";
+    const full = state.mode === "full";
+    const mid = state.mode === "mode4";
+    return {
+      on: on,
+      full: full,
+      mid: mid,
+      normal: E_NORMAL.map(function (p, i) {
+        return { id: p.id, icon: p.icon, label: p.label, used: on && (i < 2 || full || (mid && i === 2)) };
+      }),
+      collapsedUsed: on && full,
+      folded: full ? 2 : 0,
+      settingsUsed: on,
+      usedCount: !on ? 0 : full ? 6 : mid ? 4 : 3,
+    };
+  }
+
+  function eCellsHTML(variant) {
+    const m = eDockModel();
+    if (!m.on) return { html: "", count: 0, used: 0, model: m, foldedShown: 0 };
+    const e3Inline = variant === "e3" && state.eExpanded && m.full;
+    const foldedShown = e3Inline ? 2 : m.collapsedUsed ? 1 : 0;
+    const items = [];
+    const showGhost = state.showSlots;
+    const ghost = function (key) {
+      return '<span class="slot-cell e-ghost" data-slot="' + key + '"><span class="slot-ph" aria-hidden="true"></span></span>';
+    };
+    const cell = function (p) {
+      return (
+        '<span class="slot-cell has-plugin" data-slot="' + p.id + '">' +
+          '<button class="slot-btn" data-action="' + p.id + '" title="' + p.label + '" aria-label="' + p.label + '">' + svg(p.icon, 13) + "</button>" +
+        "</span>"
+      );
+    };
+    const foldedCell = function () {
+      const e3 = variant === "e3";
+      const expanded = e3 ? state.eExpanded : state.eFoldOpen;
+      const label = expanded ? "收起折叠插槽" : "折叠插槽（" + m.folded + " 个折叠插件）";
+      return (
+        '<span class="slot-cell has-plugin e-collapsed-cell" data-slot="collapsed">' +
+          '<button class="slot-btn" data-action="toggle-efold" title="' + label + '" aria-label="' + label + '" aria-pressed="' + expanded + '">' +
+            svg(expanded ? "collapse" : "more", 13) +
+            (expanded ? "" : '<span class="e-cbadge">' + m.folded + "</span>") +
+          "</button>" +
+        "</span>"
+      );
+    };
+    /* E3: ordinary slots 3/4 are represented by the folded cells once expanded,
+       so they are always folded behind slot 5 in full mode. */
+    const hideExtra = variant === "e3" && m.full;
+    m.normal.forEach(function (p, i) {
+      if (p.used) {
+        if (hideExtra && i >= 2) return;
+        items.push(cell(p));
+      } else if (showGhost) {
+        items.push(ghost("normal-" + (i + 1)));
+      }
+    });
+    if (m.collapsedUsed) {
+      if (e3Inline) {
+        items.push(cell({ id: "todo", icon: "todo", label: "待办（折叠槽位 5 · 设想）" }));
+        items.push(cell({ id: "files", icon: "files", label: "引用文件（折叠槽位 5 · 设想）" }));
+      }
+      items.push(foldedCell());
+    } else if (showGhost) {
+      items.push(ghost("collapsed"));
+    }
+    if (m.settingsUsed) {
+      items.push(cell({ id: "settings", icon: "gear", label: "扩展设置" }));
+    } else if (showGhost) {
+      items.push(ghost("settings"));
+    }
+    return { html: items.join(""), count: items.length, used: m.usedCount, model: m, foldedShown: foldedShown };
+  }
+
+  function eFoldPopHTML() {
+    return (
+      '<div class="e-fold-pop" data-popover>' +
+        '<div class="tb-pop-title"><span>折叠插槽 · 槽位 5</span><span>' + eDockModel().folded + " 个</span></div>" +
+        '<div class="tb-pop-row"><span class="grip">' + svg("todo", 13) + '</span><span class="name">待办（设想）</span></div>' +
+        '<div class="tb-pop-row"><span class="grip">' + svg("files", 13) + '</span><span class="name">引用文件（设想）</span></div>' +
+        '<div class="tb-pop-foot"><span>插件收起时不占位</span><span>固定槽位 6</span></div>' +
+      "</div>"
+    );
+  }
+
+  function eGapFor(variant, count) {
+    if (variant === "e2") return 0;
+    if (variant === "e3") return count <= 4 ? 4 : 3;
+    if (variant === "e4") return count <= 3 ? 6 : count === 4 ? 4 : 2;
+    if (variant === "e5") return count <= 3 ? 6 : count === 4 ? 4 : 3;
+    return count <= 3 ? 6 : count === 4 ? 4 : 3;
+  }
+
+  function eVariantHTML(variant, isPhone) {
+    const cells = eCellsHTML(variant);
+    const model = cells.model;
+    if (!model.on) {
+      /* no plugins: composer card alone, no dock */
+      return (
+        '<form class="rw-composer-area d-composer-area ev ' + variant + (isPhone ? " is-phone" : " is-desk") + '" onsubmit="return false">' +
+          '<div class="rw-composer e">' +
+            textareaHTML("描述一项任务，从当前项目开始。", "auto") +
+            '<div class="rw-composer-foot">' + optionsHTML(isPhone) + sendHTML() + "</div>" +
+            metricsHTML() +
+          "</div>" +
+        "</form>"
+      );
+    }
+    const count = cells.count;
+    const ghosting = state.showSlots && model.usedCount < 6;
+    const outer = eGapFor(variant, count);
+    const usedN = model.usedCount;
+    let style = "--e-outer:" + outer + "px;";
+    if (variant === "e4") {
+      /* corner dock: 1 x N horizontal, 3 slots 36px / 4 slots 34px / 5-6 slots 32px & 2x3 */
+      const cellSize = usedN <= 3 ? 36 : usedN === 4 ? 34 : 32;
+      const innerGap = usedN <= 3 ? 6 : usedN === 4 ? 4 : 2;
+      const cols = isPhone ? count : usedN <= 4 ? count : 2;
+      style += "--e-cell:" + cellSize + "px;--e-gap:" + innerGap + "px;--e-cols:" + cols + ";";
+    } else if (variant === "e5") {
+      /* frameless side strip: 1 x N vertical on desktop, 1 x N horizontal on phone */
+      const cellSize = isPhone ? 32 : 32;
+      const innerGap = count <= 3 ? 4 : count === 4 ? 3 : 2;
+      const cols = isPhone ? count : (usedN <= 4 && count <= 4) ? 1 : 2;
+      style += "--e-cell:" + cellSize + "px;--e-gap:" + innerGap + "px;--e-cols:" + cols + ";";
+    } else {
+      const cols = isPhone ? count : (usedN <= 4 && count <= 4) ? 1 : 2;
+      style += "--e-cols:" + cols + ";";
+    }
+    const foldOpen = state.eFoldOpen && variant !== "e3" && model.collapsedUsed;
+    const dock =
+      '<div class="e-dock e-dock-' + variant + (isPhone ? " is-phone" : " is-desk") + (ghosting ? " is-ghost" : "") + '" role="group" aria-label="插件坞（已用 ' + cells.used + " / 6 槽）" + '" data-used="' + cells.used + '" data-cells="' + cells.count + '" style="' + style + '">' +
+        cells.html +
+        (foldOpen ? eFoldPopHTML() : "") +
+      "</div>";
+    return (
+      '<form class="rw-composer-area d-composer-area ev ' + variant + (isPhone ? " is-phone" : " is-desk") + ' has-dock" onsubmit="return false" style="' + style + '">' +
+        dock +
+        '<div class="rw-composer e">' +
+          textareaHTML("描述一项任务，从当前项目开始。", "auto") +
+          '<div class="rw-composer-foot">' + optionsHTML(isPhone) + sendHTML() + "</div>" +
+          metricsHTML() +
+        "</div>" +
+      "</form>"
+    );
+  }
+
   function composerHTML(isPhone) {
     /* current page: baseline; A..E: scheme */
     if (state.scheme === "current") return currentComposerHTML(isPhone);
@@ -522,6 +684,7 @@
       case "c": return composerC(isPhone);
       case "d": return composerD(isPhone);
       case "e": return composerE(isPhone);
+      case "e1": case "e2": case "e3": case "e4": case "e5": return eVariantHTML(state.scheme, isPhone);
       default: return composerA(isPhone);
     }
   }
@@ -625,6 +788,56 @@
         ["语音输入接口", "STT / 润色 两段表单"],
         ["插件坞排序", "拖拽排序 · 移出/放入折叠层"],
         ["工具设置", "维持原样：运行时设置只负责会话运行时"],
+      ],
+    },
+    e1: {
+      title: "扩展设置 · 独立一级入口（E1）",
+      where: "入口：侧栏底部「扩展」+ 坞尾固定槽位 6 齿轮（只显示已用槽位）",
+      rows: [
+        ["语音输入", "按住说话 · 润色提示词（槽位 1 / 2）"],
+        ["语音输入接口", "STT / 润色 两段表单"],
+        ["折叠插槽 · 槽位 5", "仅在 5–6 槽时出现；多余插件折入此槽"],
+        ["工具设置", "维持原样：运行时设置只负责会话运行时"],
+      ],
+    },
+    e2: {
+      title: "扩展设置 · 共边坞入口（E2）",
+      where: "入口：侧栏底部「扩展」+ 坞内固定槽位 6 齿轮",
+      rows: [
+        ["语音输入", "按住说话 · 润色提示词（槽位 1 / 2）"],
+        ["语音输入接口", "STT / 润色 两段表单"],
+        ["坞与卡片", "零间距共边；槽位 1–4 普通、5 折叠、6 固定设置"],
+        ["工具设置", "维持原样"],
+      ],
+    },
+    e3: {
+      title: "扩展设置 · 折叠坞入口（E3）",
+      where: "入口：侧栏底部「扩展」+ 坞内固定槽位 6 齿轮",
+      rows: [
+        ["语音输入", "按住说话 · 润色提示词（槽位 1 / 2）"],
+        ["折叠插槽（槽位 5）", "默认不出现；第 3/4 个普通插件折进 +N，点开就地展开"],
+        ["语音输入接口", "STT / 润色 两段表单"],
+        ["工具设置", "维持原样"],
+      ],
+    },
+    e4: {
+      title: "扩展设置 · 顶角坞入口（E4）",
+      where: "入口：侧栏底部「扩展」+ 坞内固定槽位 6 齿轮",
+      rows: [
+        ["语音输入", "按住说话 · 润色提示词（槽位 1 / 2）"],
+        ["坞位置", "卡片右上角外侧横排（1×3），卡片保持全宽"],
+        ["折叠插槽 · 槽位 5", "仅 6 槽满载时出现"],
+        ["工具设置", "维持原样"],
+      ],
+    },
+    e5: {
+      title: "扩展设置 · 自适应宫格坞入口（E5）",
+      where: "入口：侧栏底部「扩展」+ 坞内固定槽位 6 齿轮",
+      rows: [
+        ["语音输入", "按住说话 · 润色提示词（槽位 1 / 2）"],
+        ["宫格规则", "3 格→1×3（36px，gap6）；4 格→2×2（34px，gap5）；5–6 格→2×3（32px，gap4）"],
+        ["折叠插槽 · 槽位 5", "满载 6 槽时显示 +2，点开小弹层"],
+        ["工具设置", "维持原样"],
       ],
     },
     current: {
@@ -733,16 +946,35 @@
     const ph = area.getBoundingClientRect().height / (phone.getBoundingClientRect().width / 390 || 1);
     const dh = darea ? darea.getBoundingClientRect().height : 0;
     const zoom = darea ? darea.closest(".desk").getBoundingClientRect().width / 1008 : 1;
-    out.innerHTML = "实测：手机输入区高 <b>" + Math.round(ph) + "px</b> · 桌面输入区高 <b>" + Math.round(dh / zoom) + "px</b>（含输入框、插件槽位与指标行；随「显示预留槽位」与已输入行数实时变化）";
+    var dockInfo = "";
+    var pdock = phone.querySelector(".e-dock");
+    if (pdock) {
+      var pscale = phone.getBoundingClientRect().width / 390 || 1;
+      var pr = pdock.getBoundingClientRect();
+      dockInfo = " · 手机坞 <b>" + pdock.dataset.used + "/6 槽" + (pdock.classList.contains("is-ghost") ? "（含预留）" : Number(pdock.dataset.cells) > Number(pdock.dataset.used) ? "（展开 " + pdock.dataset.cells + " 格）" : "") + " · " + Math.round(pr.width / pscale) + "×" + Math.round(pr.height / pscale) + "px</b>";
+    }
+    var ddock = desk && desk.querySelector(".e-dock");
+    if (ddock) {
+      var dscale = desk.getBoundingClientRect().width / 1008 || 1;
+      var dr = ddock.getBoundingClientRect();
+      dockInfo += " · 桌面坞 <b>" + ddock.dataset.used + "/6 槽" + (ddock.classList.contains("is-ghost") ? "（含预留）" : Number(ddock.dataset.cells) > Number(ddock.dataset.used) ? "（展开 " + ddock.dataset.cells + " 格）" : "") + " · " + Math.round(dr.width / dscale) + "×" + Math.round(dr.height / dscale) + "px</b>";
+    }
+    out.innerHTML = "实测：手机输入区高 <b>" + Math.round(ph) + "px</b> · 桌面输入区高 <b>" + Math.round(dh / zoom) + "px</b>" + dockInfo + "（含输入框、插件坞与指标行；随「显示预留槽位」、插件载荷与已输入行数实时变化）";
   }
 
   document.addEventListener("click", function (event) {
     const target = event.target.closest("[data-action]");
     if (!target) {
+      let changed = false;
       if (state.popover && !event.target.closest("[data-popover]") && !event.target.closest(".tb-more")) {
         state.popover = false;
-        render();
+        changed = true;
       }
+      if (state.eFoldOpen && !event.target.closest(".e-dock")) {
+        state.eFoldOpen = false;
+        changed = true;
+      }
+      if (changed) render();
       return;
     }
     const action = target.dataset.action;
@@ -771,6 +1003,10 @@
       state.sheet = "settings";
     } else if (action === "close-sheet") {
       state.sheet = null;
+    } else if (action === "toggle-efold") {
+      event.stopPropagation();
+      if (state.scheme === "e3") state.eExpanded = !state.eExpanded;
+      else state.eFoldOpen = !state.eFoldOpen;
     } else if (action === "mic" || action === "polish" || action === "future") {
       /* visual press feedback only */
       target.classList.add("pressed");
@@ -794,6 +1030,7 @@
       if (k === "slots") btn.setAttribute("aria-pressed", String(state.showSlots));
       if (k === "mode-none") btn.setAttribute("aria-pressed", String(state.mode === "none"));
       if (k === "mode-voice") btn.setAttribute("aria-pressed", String(state.mode === "voice"));
+      if (k === "mode-4") btn.setAttribute("aria-pressed", String(state.mode === "mode4"));
       if (k === "mode-full") btn.setAttribute("aria-pressed", String(state.mode === "full"));
       if (k === "scene-welcome") btn.setAttribute("aria-pressed", String(state.scene === "welcome"));
       if (k === "scene-chat") btn.setAttribute("aria-pressed", String(state.scene === "chat"));
@@ -812,6 +1049,7 @@
     else if (k === "mode-none") state.mode = "none";
     else if (k === "mode-voice") state.mode = "voice";
     else if (k === "mode-full") state.mode = "full";
+    else if (k === "mode-4") state.mode = "mode4";
     else if (k === "scene-welcome") state.scene = "welcome";
     else if (k === "scene-chat") state.scene = "chat";
     syncControls();
